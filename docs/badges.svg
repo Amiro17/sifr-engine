@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="428" height="22" viewBox="0 0 428 22" role="img" aria-labelledby="facts">
+  <title id="facts">Sifr 0.1.0 · Rust 1.88+ · 61 node types · AGPL-3.0-only</title>
+  <g fill="#364153">
+    <rect width="99" height="22" rx="4"/>
+    <rect x="106" width="87" height="22" rx="4"/>
+    <rect x="200" width="91" height="22" rx="4"/>
+    <rect x="298" width="130" height="22" rx="4"/>
+  </g>
+  <path fill="#f3bf62" d="M56 0H95Q99 0 99 4V18Q99 22 95 22H56Z"/>
+  <path fill="#f79879" d="M145 0H189Q193 0 193 4V18Q193 22 189 22H145Z"/>
+  <path fill="#80dfd0" d="M264 0H287Q291 0 291 4V18Q291 22 287 22H264Z"/>
+  <path fill="#94d5ff" d="M347 0H424Q428 0 428 4V18Q428 22 424 22H347Z"/>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="11" text-anchor="middle" fill="#ffffff">
+    <text x="28" y="15">version</text>
+    <text x="126" y="15">Rust</text>
+    <text x="232" y="15">node types</text>
+    <text x="322" y="15">license</text>
+    <g fill="#101620">
+      <text x="77" y="15">0.1.0</text>
+      <text x="169" y="15">1.88+</text>
+      <text x="277" y="15">61</text>
+      <text x="387" y="15">AGPL-3.0-only</text>
+    </g>
+  </g>
+</svg>

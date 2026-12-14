@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "aspect": [1, 1],
+  "fps": 25,
+  "description": "The slope of the tangent to the sine curve is the height of the cosine curve directly below.",
+  "params": [{ "id": "turn", "value": 0 }],
+  "nodes": [
+    { "id": "cam", "type": "camera", "props": { "width": 10, "background": "#0d1117" } },
+    { "id": "formula", "type": "math", "props": { "pos": [0, 3.77], "src": "\\frac{d}{dx}\\,\\textcolor{#67e8ed}{\\sin x}=\\textcolor{#ff8981}{\\cos x}", "size": 0.72, "color": "#f0e9d8" } },
+    { "id": "top", "type": "axes", "props": { "pos": [0, 1.16], "size": [8.6, 3.24], "xRange": [-3.8, 3.8], "yRange": [-1.46, 1.46], "labels": false, "tips": true, "color": "#8f9caf", "width": 0.032 } },
+    { "id": "bottom", "type": "axes", "props": { "pos": [0, -2.52], "size": [8.6, 3.24], "xRange": [-3.8, 3.8], "yRange": [-1.46, 1.46], "labels": false, "tips": true, "color": "#8f9caf", "width": 0.032 } },
+    { "id": "under", "type": "area", "props": { "plot": "derivative", "domain": { "expr": "[-pi, tangent.x]" }, "color": "#ff7d73", "fillOpacity": 0.26 } },
+    { "id": "sine", "type": "plot", "props": { "axes": "top", "fn": { "expr": "sin(x)" }, "domain": [-3.54, 3.54], "color": "#67e8ed", "width": 0.078 } },
+    { "id": "derivative", "type": "plot", "props": { "axes": "bottom", "fn": { "expr": "cos(x)" }, "domain": [-3.54, 3.54], "color": "#ff8981", "width": 0.078 } },
+    { "id": "guide", "type": "line", "props": { "axes": "top", "from": { "expr": "point.pos" }, "to": { "expr": "slope.pos - [0, (top.pos[1] - bottom.pos[1]) * (top.yRange[1] - top.yRange[0]) / top.size[1]]" }, "color": "#ebcd8e", "width": 0.036, "dash": "dashed", "opacity": 0.86 } },
+    { "id": "height", "type": "line", "props": { "axes": "bottom", "from": { "expr": "[tangent.x, 0]" }, "to": { "expr": "slope.pos" }, "color": "#ffd17c", "width": 0.075 } },
+    { "id": "tangent", "type": "tangent", "props": { "plot": "sine", "x": { "expr": "2.92 * sin(tau * turn + 0.26)" }, "length": 2.85, "color": "#ffcd67", "width": 0.063 } },
+    { "id": "point", "type": "dot", "props": { "axes": "top", "pos": { "expr": "[tangent.x, sine.fn(tangent.x)]" }, "color": "#ffe6ac", "radius": 0.145 } },
+    { "id": "slope", "type": "dot", "props": { "axes": "bottom", "pos": { "expr": "[tangent.x, derivative.fn(tangent.x)]" }, "color": "#ffe6ac", "radius": 0.145 } }
+  ],
+  "beats": [
+    { "id": "scan", "frames": 150, "clips": [
+      { "id": "cycle", "type": "tween", "target": "turn", "to": 1, "ease": "linear" }
+    ] }
+  ],
+  "audio": []
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "fps": 25,
+  "aspect": [1, 1],
+  "description": "Villarceau circles on a torus of major radius 3. Each tilted circle stays on the torus as the tube radius r changes.",
+  "params": [{ "id": "r", "value": 1.65 }, { "id": "phase", "value": 0 }],
+  "nodes": [
+    { "id": "frame", "type": "camera", "props": { "width": 10.4, "background": "#0d1117" } },
+    { "id": "eye", "type": "view3d", "props": {
+      "yaw": { "expr": "42 + 360 * phase" }, "pitch": { "expr": "41 + 27 * sin(tau * phase)" }, "roll": 18
+    } },
+    { "id": "aqua", "type": "curve3d", "props": {
+      "view": "eye", "repeat": 6, "color": "#58eee2", "width": 0.045, "samples": 90,
+      "fn": { "expr": "[sqrt(9 - r^2)*cos(t)*cos((0 + i/n) * pi/3) - (r + 3*sin(t))*sin((0 + i/n) * pi/3), sqrt(9 - r^2)*cos(t)*sin((0 + i/n) * pi/3) + (r + 3*sin(t))*cos((0 + i/n) * pi/3), r*cos(t)]" }
+    } },
+    { "id": "sky", "type": "curve3d", "props": {
+      "view": "eye", "repeat": 6, "color": "#4da6ff", "width": 0.045, "samples": 90,
+      "fn": { "expr": "[sqrt(9 - r^2)*cos(t)*cos((1 + i/n) * pi/3) - (r + 3*sin(t))*sin((1 + i/n) * pi/3), sqrt(9 - r^2)*cos(t)*sin((1 + i/n) * pi/3) + (r + 3*sin(t))*cos((1 + i/n) * pi/3), r*cos(t)]" }
+    } },
+    { "id": "violet", "type": "curve3d", "props": {
+      "view": "eye", "repeat": 6, "color": "#b291ff", "width": 0.045, "samples": 90,
+      "fn": { "expr": "[sqrt(9 - r^2)*cos(t)*cos((2 + i/n) * pi/3) - (r + 3*sin(t))*sin((2 + i/n) * pi/3), sqrt(9 - r^2)*cos(t)*sin((2 + i/n) * pi/3) + (r + 3*sin(t))*cos((2 + i/n) * pi/3), r*cos(t)]" }
+    } },
+    { "id": "rose", "type": "curve3d", "props": {
+      "view": "eye", "repeat": 6, "color": "#ff789d", "width": 0.045, "samples": 90,
+      "fn": { "expr": "[sqrt(9 - r^2)*cos(t)*cos((3 + i/n) * pi/3) - (r + 3*sin(t))*sin((3 + i/n) * pi/3), sqrt(9 - r^2)*cos(t)*sin((3 + i/n) * pi/3) + (r + 3*sin(t))*cos((3 + i/n) * pi/3), r*cos(t)]" }
+    } },
+    { "id": "amber", "type": "curve3d", "props": {
+      "view": "eye", "repeat": 6, "color": "#ffbd60", "width": 0.045, "samples": 90,
+      "fn": { "expr": "[sqrt(9 - r^2)*cos(t)*cos((4 + i/n) * pi/3) - (r + 3*sin(t))*sin((4 + i/n) * pi/3), sqrt(9 - r^2)*cos(t)*sin((4 + i/n) * pi/3) + (r + 3*sin(t))*cos((4 + i/n) * pi/3), r*cos(t)]" }
+    } },
+    { "id": "gold", "type": "curve3d", "props": {
+      "view": "eye", "repeat": 6, "color": "#f8e696", "width": 0.045, "samples": 90,
+      "fn": { "expr": "[sqrt(9 - r^2)*cos(t)*cos((5 + i/n) * pi/3) - (r + 3*sin(t))*sin((5 + i/n) * pi/3), sqrt(9 - r^2)*cos(t)*sin((5 + i/n) * pi/3) + (r + 3*sin(t))*cos((5 + i/n) * pi/3), r*cos(t)]" }
+    } }
+  ],
+  "beats": [
+    { "id": "narrow", "frames": 75, "clips": [
+      { "id": "thin", "type": "tween", "target": "r", "to": 0.85 },
+      { "id": "turn", "type": "tween", "target": "phase", "to": 0.5, "ease": "linear" }
+    ] },
+    { "id": "widen", "frames": 75, "clips": [
+      { "id": "thicken", "type": "tween", "target": "r", "to": 1.65 },
+      { "id": "return", "type": "tween", "target": "phase", "to": 1, "ease": "linear" }
+    ] }
+  ]
+}

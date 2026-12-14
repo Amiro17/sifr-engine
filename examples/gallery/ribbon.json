@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "fps": 25,
+  "aspect": [1, 1],
+  "description": "A ribbon with three half-twists has one face and one edge. Follow the edge around the ring twice to return to the start.",
+  "params": [{ "id": "phase", "value": 0 }],
+  "nodes": [
+    { "id": "frame", "type": "camera", "props": { "background": "#0d1117" } },
+    { "id": "orbit", "type": "view3d", "props": { "scale": 2.4, "yaw": 95, "pitch": 57, "roll": 20, "light": [-0.08, 0.8, 1.5] } },
+    { "id": "strip", "type": "parametricSurface", "props": {
+      "view": "orbit",
+      "fn": { "expr": "[(1.94 + v*cos(1.5*u + phase))*cos(u), (1.94 + v*cos(1.5*u + phase))*sin(u), v*sin(1.5*u + phase)]" },
+      "vRange": [-1.1, 1.1], "resolution": [72, 16],
+      "colors": "#2e4df6, #a873ff, #ef4b9b, #ff6566, #ffb745, #fff2aa"
+    } }
+  ],
+  "beats": [
+    { "id": "turn", "frames": 150, "clips": [
+      { "id": "twist", "type": "tween", "target": "phase", "to": 3.141592653589793, "ease": "linear" }
+    ] }
+  ],
+  "audio": []
+}

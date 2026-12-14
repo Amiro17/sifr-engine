@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "description": "Two Lorenz trajectories start at mirror points. The flow sends a train of lights along each path as the camera arcs around the attractor.",
+  "aspect": [1, 1],
+  "fps": 25,
+  "params": [{ "id": "turn", "value": 0 }],
+  "nodes": [
+    { "id": "camera", "type": "camera", "props": { "background": "#0d1117" } },
+    { "id": "orbit", "type": "view3d", "props": {
+      "target": [0, 0, 25.8], "scale": 0.253,
+      "yaw": { "expr": "-32 + 34 * sin(tau * turn)" },
+      "pitch": { "expr": "9 + 21 * cos(tau * turn)" }, "roll": -15
+    } },
+    { "id": "east", "type": "ode3d", "props": {
+      "view": "orbit", "fn": { "expr": "[10 * (y - x), x * (28 - z) - y, x * y - 8 * z / 3]" },
+      "start": [9, 8, 24], "domain": [0, 21.06], "dt": 0.008,
+      "color": "#ff766a", "opacity": 0.74, "width": 0.049
+    } },
+    { "id": "west", "type": "ode3d", "props": {
+      "view": "orbit", "fn": { "expr": "[10 * (y - x), x * (28 - z) - y, x * y - 8 * z / 3]" },
+      "start": [-9, -8, 24], "domain": [0, 21.06], "dt": 0.008,
+      "color": "#50d4ff", "opacity": 0.74, "width": 0.049
+    } },
+    { "id": "amber", "type": "line3d", "props": {
+      "view": "orbit", "repeat": 84, "color": "#ffdd76",
+      "from": { "expr": "east.path((floor(i / 12) + turn) * 3 + 0.005 * (12 - mod(i, 12)))" },
+      "to": { "expr": "east.path((floor(i / 12) + turn) * 3 + 0.005 * (11 - mod(i, 12)))" },
+      "width": { "expr": "0.218 - 0.015 * mod(i, 12)" },
+      "opacity": { "expr": "clamp(min(floor(i / 12) + turn, 7 - floor(i / 12) - turn) * 7, 0, 1)" }
+    } },
+    { "id": "ice", "type": "line3d", "props": {
+      "view": "orbit", "repeat": 84, "color": "#bcfff9",
+      "from": { "expr": "west.path((floor(i / 12) + turn) * 3 + 0.005 * (12 - mod(i, 12)))" },
+      "to": { "expr": "west.path((floor(i / 12) + turn) * 3 + 0.005 * (11 - mod(i, 12)))" },
+      "width": { "expr": "0.218 - 0.015 * mod(i, 12)" },
+      "opacity": { "expr": "clamp(min(floor(i / 12) + turn, 7 - floor(i / 12) - turn) * 7, 0, 1)" }
+    } }
+  ],
+  "beats": [{ "id": "cycle", "frames": 150, "clips": [
+    { "id": "travel", "type": "tween", "target": "turn", "to": 1, "ease": "linear" }
+  ] }]
+}

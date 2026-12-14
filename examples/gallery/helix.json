@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "fps": 25,
+  "aspect": [1, 1],
+  "description": "Two helices differ by half a turn. Each rung joins points at the same height as the camera circles the pair.",
+  "params": [],
+  "nodes": [
+    { "id": "frame", "type": "camera", "props": { "width": 10.6, "background": "#0d1117" } },
+    { "id": "eye", "type": "view3d", "props": { "yaw": 22, "pitch": 12, "roll": -34 } },
+    { "id": "a", "type": "curve3d", "props": {
+      "view": "eye", "fn": { "expr": "[1.55 * cos(t), 1.55 * sin(t), 0.62 * t]" },
+      "domain": [-7.4, 7.4], "color": "#59d9ff", "width": 0.14, "samples": 270
+    } },
+    { "id": "b", "type": "curve3d", "props": {
+      "view": "eye", "fn": { "expr": "[-1.55 * cos(t), -1.55 * sin(t), 0.62 * t]" },
+      "domain": [-7.4, 7.4], "color": "#fb7ca0", "width": 0.14, "samples": 270
+    } },
+    { "id": "left", "type": "line3d", "props": {
+      "view": "eye", "repeat": 27, "width": 0.076, "color": "#79c4f7",
+      "from": { "expr": "a.fn(14.8 * (i / (n - 1) - 0.5))" },
+      "to": { "expr": "[0, 0, 0.62 * 14.8 * (i / (n - 1) - 0.5)]" }
+    } },
+    { "id": "right", "type": "line3d", "props": {
+      "view": "eye", "repeat": 27, "width": 0.076, "color": "#ffb295",
+      "from": { "expr": "b.fn(14.8 * (i / (n - 1) - 0.5))" },
+      "to": { "expr": "[0, 0, 0.62 * 14.8 * (i / (n - 1) - 0.5)]" }
+    } },
+    { "id": "blue", "type": "point3d", "props": {
+      "view": "eye", "repeat": 27, "color": "#b7f5ff", "radius": 0.12,
+      "pos": { "expr": "a.fn(14.8 * (i / (n - 1) - 0.5))" }
+    } },
+    { "id": "pink", "type": "point3d", "props": {
+      "view": "eye", "repeat": 27, "color": "#ffe0be", "radius": 0.12,
+      "pos": { "expr": "b.fn(14.8 * (i / (n - 1) - 0.5))" }
+    } }
+  ],
+  "beats": [
+    { "id": "turn", "frames": 150, "clips": [
+      { "id": "spin", "type": "tween", "target": "eye.yaw", "to": 382, "ease": "linear" }
+    ] }
+  ]
+}

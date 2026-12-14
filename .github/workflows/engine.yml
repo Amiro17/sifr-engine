@@ -18,7 +18,7 @@ jobs:
       - name: Validate the examples and render a frame
         run: |
           cargo +stable build --locked -p sifr-cli
-          for scene in examples/*.json examples/*/scene.json; do
+          for scene in examples/*.json examples/*/scene.json examples/gallery/*.json; do
             target/debug/sifr check "$scene" --json
           done
           target/debug/sifr lint examples/parabola.json

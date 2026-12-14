@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "aspect": [1, 1],
+  "fps": 25,
+  "description": "Three rotating vectors add up to a seven-petal Fourier curve. Each circle travels on the tip of the previous vector.",
+  "params": [
+    { "id": "turn", "value": 0.025 },
+    { "id": "r1", "value": 2.6 },
+    { "id": "r2", "value": 1.0 },
+    { "id": "r3", "value": 0.7 }
+  ],
+  "nodes": [
+    { "id": "cam", "type": "camera", "props": { "width": 10, "background": "#0d1117" } },
+    { "id": "track", "type": "curve", "props": {
+      "fn": { "expr": "r1 * cexp([0, 3*t]) + r2 * cexp([0, -4*t]) + r3 * cexp([0, 10*t])" },
+      "color": "#4bd5e7", "width": 0.065, "samples": 700
+    } },
+    { "id": "wheel1", "type": "circle", "props": { "radius": { "expr": "r1" }, "color": "#90adff", "width": 0.035, "opacity": 0.83 } },
+    { "id": "wheel2", "type": "circle", "props": { "pos": { "expr": "r1 * cexp([0, 3*tau*turn])" }, "radius": { "expr": "r2" }, "color": "#d097ff", "width": 0.035, "opacity": 0.9 } },
+    { "id": "wheel3", "type": "circle", "props": { "pos": { "expr": "wheel2.pos + r2 * cexp([0, -4*tau*turn])" }, "radius": { "expr": "r3" }, "color": "#ff9d8f", "width": 0.04 } },
+    { "id": "sweep", "type": "curve", "props": {
+      "fn": { "expr": "r1 * cexp([0, 3*t]) + r2 * cexp([0, -4*t]) + r3 * cexp([0, 10*t])" },
+      "domain": { "expr": "[tau*turn - 1.8*(1-i/n), tau*turn - 1.8*(1-(i+1)/n)]" },
+      "repeat": 32, "samples": 16, "width": 0.085, "color": "#ffd369", "opacity": { "expr": "(i+1)/n" }
+    } },
+    { "id": "arm1", "type": "line", "props": { "from": [0, 0], "to": { "expr": "wheel2.pos" }, "color": "#adbeff", "width": 0.06 } },
+    { "id": "arm2", "type": "line", "props": { "from": { "expr": "wheel2.pos" }, "to": { "expr": "wheel3.pos" }, "color": "#e4b7ff", "width": 0.06 } },
+    { "id": "arm3", "type": "line", "props": { "from": { "expr": "wheel3.pos" }, "to": { "expr": "pen.pos" }, "color": "#ffc5b6", "width": 0.06 } },
+    { "id": "origin", "type": "dot", "props": { "color": "#ffffff", "radius": 0.085 } },
+    { "id": "joint1", "type": "dot", "props": { "pos": { "expr": "wheel2.pos" }, "radius": 0.11, "color": "#b2caff" } },
+    { "id": "joint2", "type": "dot", "props": { "pos": { "expr": "wheel3.pos" }, "radius": 0.11, "color": "#ffa6e6" } },
+    { "id": "halo", "type": "dot", "props": { "pos": { "expr": "pen.pos" }, "radius": 0.29, "color": "#ffb646", "opacity": 0.24 } },
+    { "id": "pen", "type": "dot", "props": { "pos": { "expr": "track.fn(tau*turn)" }, "color": "#ffe79e", "radius": 0.145 } }
+  ],
+  "beats": [
+    { "id": "orbit", "frames": 150, "clips": [
+      { "id": "spin", "type": "tween", "target": "turn", "to": 1.025, "ease": "linear" }
+    ] }
+  ],
+  "audio": []
+}

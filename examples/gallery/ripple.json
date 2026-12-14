@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "fps": 25,
+  "aspect": [1, 1],
+  "description": "Two circular waves spread from separate sources. Where their crests meet, the surface rises twice as high.",
+  "params": [{ "id": "phase", "value": 0 }],
+  "nodes": [
+    { "id": "frame", "type": "camera", "props": { "background": "#0d1117" } },
+    { "id": "orbit", "type": "view3d", "props": { "scale": 1.68, "yaw": 44, "pitch": 49 } },
+    { "id": "waves", "type": "surface", "props": {
+      "view": "orbit",
+      "fn": { "expr": "0.61 * (cos(4 * sqrt((x-1.5)^2 + y^2) - phase) + cos(4 * sqrt((x+1.5)^2 + y^2) - phase))" },
+      "xRange": [-3, 3], "yRange": [-3, 3], "resolution": [46, 46],
+      "colors": "#3e2588, #305bfc, #078de5, #14dbda, #8ffcd9, #fffa9c"
+    } }
+  ],
+  "beats": [
+    { "id": "cycle", "frames": 150, "clips": [
+      { "id": "propagate", "type": "tween", "target": "phase", "to": 12.566370614359172, "ease": "linear" }
+    ] }
+  ],
+  "audio": []
+}

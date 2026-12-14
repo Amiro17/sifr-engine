@@ -1,24 +1,96 @@
-# Sifr Engine
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/sifr-dark.svg">
+    <img src="docs/sifr-light.svg" alt="Sifr Engine" width="246">
+  </picture>
+</p>
 
-Sifr is a Rust engine for animating explanations. Describe a scene in JSON,
-draw a graph, move a point along it, and morph an equation as the explanation
-unfolds. Sifr can render any frame directly from the document and frame number
-without replaying the animation.
+<p align="center">
+  <strong>A Rust engine for mathematical animation in 2D and 3D.</strong><br>
+  Describe a scene in JSON. Render any frame directly, from the command line or through an AI agent.
+</p>
 
-![A parabola draws itself, a dot follows the curve, and the formula changes to its derivative](docs/parabola.gif)
+<p align="center">
+  <a href="#your-first-3d-animation"><strong>Quickstart</strong></a> ·
+  <a href="examples/gallery/">Gallery</a> ·
+  <a href="AGENTS.md#document-format">Scene reference</a> ·
+  <a href="#work-with-an-ai-agent">MCP</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-The [source for this animation](examples/parabola.json) uses one parameter, `a`.
-The dot's position is `[a, a^2]`, so changing the motion of `a` keeps the
-dot on the curve. You can edit the document yourself or let an AI agent
-make a change and inspect the [rendered frame](docs/parabola.png).
+<p align="center">
+  <a href="LICENSING.md"><img src="docs/badges.svg" width="428" alt="Version 0.1.0 · Rust 1.88+ · 61 node types · AGPL-3.0-only"></a>
+</p>
 
-[Quickstart](#render-your-first-scene) · [Examples](examples/) · [Scene reference](AGENTS.md#document-format) · [Contributing](CONTRIBUTING.md) · [Licensing](LICENSING.md)
+<p align="center">
+  <a href="examples/gallery/ribbon.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/ribbon.png"><img src="docs/gallery/ribbon.gif" alt="A Möbius band with three half-twists turns through a spectrum of colors" width="32%"></picture></a>
+  <a href="examples/gallery/calculus.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/calculus.png"><img src="docs/gallery/calculus.gif" alt="A moving tangent to sine tracks the height of cosine below" width="32%"></picture></a>
+  <a href="examples/gallery/attractor.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/attractor.png"><img src="docs/gallery/attractor.gif" alt="Two tracers follow the lobes of the Lorenz attractor in 3D" width="32%"></picture></a><br>
+  <a href="examples/gallery/pythagoras.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/pythagoras.png"><img src="docs/gallery/pythagoras.gif" alt="Four right triangles slide around the square on their hypotenuse" width="32%"></picture></a>
+  <a href="examples/gallery/torus.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/torus.png"><img src="docs/gallery/torus.gif" alt="Villarceau circles sweep out a torus as its tube narrows and widens" width="32%"></picture></a>
+  <a href="examples/gallery/helix.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/helix.png"><img src="docs/gallery/helix.gif" alt="A camera circles two helices joined by evenly spaced rungs" width="32%"></picture></a><br>
+  <a href="examples/gallery/flow.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/flow.png"><img src="docs/gallery/flow.gif" alt="Particles follow the streamlines of two vortices" width="32%"></picture></a>
+  <a href="examples/gallery/fourier.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/fourier.png"><img src="docs/gallery/fourier.gif" alt="Three rotating vectors trace a seven-petal Fourier curve" width="32%"></picture></a>
+  <a href="examples/gallery/ripple.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/ripple.png"><img src="docs/gallery/ripple.gif" alt="Two circular waves meet on a three-dimensional surface" width="32%"></picture></a>
+</p>
 
-## Render your first scene
+<p align="center"><em>Each animation is rendered by Sifr. Click one to open its scene file.</em></p>
 
-Install [Rust](https://rustup.rs/) 1.88 or newer with Cargo. Run these commands from the repository
-root in PowerShell or a POSIX shell. The first command builds the CLI and
-creates a working copy of the parabola example.
+## Your first 3D animation
+
+Install [Rust 1.88 or newer](https://rustup.rs/) and open a terminal at the
+repository root. This command builds the CLI and renders the first frame of
+[a rotating icosahedron](examples/gallery/icosahedron.json).
+
+```sh
+cargo sifr render examples/gallery/icosahedron.json -f 0 -o orbit.png
+```
+
+Here’s the entire scene. The solid stays still while the camera turns 360°
+in six seconds. Change `"icosahedron"` to `"dodecahedron"` to swap twenty
+triangular faces for twelve pentagons.
+
+```json
+{
+  "schema": 1, "fps": 25, "aspect": [1, 1],
+  "nodes": [
+    { "id": "frame", "type": "camera", "props": { "width": 2.6, "background": "#0d1117" } },
+    { "id": "eye", "type": "view3d", "props": { "yaw": 0, "pitch": 20 } },
+    { "id": "gem", "type": "polyhedron", "props": {
+      "view": "eye", "kind": "icosahedron", "color": "#278ed4", "edges": "#9aefff"
+    } }
+  ],
+  "beats": [{ "id": "orbit", "frames": 150, "clips": [
+    { "id": "spin", "type": "tween", "target": "eye.yaw", "to": 360, "ease": "linear" }
+  ] }]
+}
+```
+
+With [FFmpeg](https://ffmpeg.org/download.html) on your `PATH`, export the loop.
+
+```sh
+cargo run --release --locked -p sifr-cli -- export examples/gallery/icosahedron.json -s 512x512 -o orbit.gif
+```
+
+<p align="center">
+  <a href="examples/gallery/icosahedron.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/icosahedron.png"><img src="docs/gallery/icosahedron.gif" alt="A blue icosahedron rotating against a dark background" width="240"></picture></a>
+</p>
+
+The extension selects GIF, MP4, WebM or ProRes MOV. For example, replace
+`orbit.gif` with `orbit.mp4` to make a video.
+
+## Animate a relationship
+
+In [the parabola scene](examples/parabola.json), a single parameter `a`
+controls the dot. Its position is an expression, `[a, a^2]`, so the dot
+stays on the curve as the parameter changes.
+
+<p align="center">
+  <a href="examples/parabola.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/parabola.png"><img alt="A dot follows a parabola as the formula changes to its derivative" src="docs/parabola.gif" width="620"></picture></a>
+</p>
+
+Create a working copy and render the midpoint of the second beat.
+A beat is a section of the timeline. `b2@0.5` jumps straight to its midpoint.
 
 ```sh
 cargo sifr new scratch/scene.json
@@ -26,8 +98,7 @@ cargo sifr check scratch/scene.json
 cargo sifr render scratch/scene.json -f b2@0.5 -o scratch/frame.png
 ```
 
-Open `scratch/frame.png`. Halfway through the second beat (`b2@0.5`), the
-dot passes through the origin. Change its destination and inspect the result.
+Change the final value of `a` and check where the dot lands.
 
 ```sh
 cargo sifr set scratch/scene.json a 1.5 --frame end --write
@@ -36,42 +107,46 @@ cargo sifr lint scratch/scene.json
 cargo sifr storyboard scratch/scene.json -o scratch/board.png
 ```
 
-The dot now ends at `[1.5, 2.25]`. The layout check looks for issues such as
-clipped labels and overlapping formulas at settled frames. Open
-`scratch/board.png` to see the motion between them.
+The result is `[1.5, 2.25]`. Open `scratch/board.png` to see the beginning,
+middle and end of every beat.
 
-For video, install [FFmpeg](https://ffmpeg.org/download.html) on your `PATH`
-and use a release build.
+## Explore the examples
 
-```sh
-cargo run --release -p sifr-cli -- export scratch/scene.json -o scratch/scene.mp4
-```
+| What to try | Scene | What to change |
+| --- | --- | --- |
+| Shape a surface | [Wave interference](examples/gallery/ripple.json) | Move the two wave sources closer together in `waves.fn`. |
+| Trace a curve | [Fourier epicycles](examples/gallery/fourier.json) | Change the three radii and watch the petals reshape. |
+| Follow a trajectory | [Lorenz attractor](examples/gallery/attractor.json) | Change one starting point and compare the paths. |
+| Refine an approximation | [Riemann sums](examples/riemann.json) | Increase the final rectangle count. |
+| Time a lesson to speech | [The derivative](examples/derivative/scene.json) | Add narration files or export silently with `--no-audio`. |
 
-The output extension selects MP4, WebM, MOV or GIF. For an example with
-timed narration, see [the derivative lesson](examples/derivative/scene.json).
-Its audio files are omitted. Use `--no-audio` to export it silently.
+Browse [all examples](examples/) or run `cargo sifr types --json` for the
+available nodes, their properties and defaults.
 
 ## Work with an AI agent
 
-Run `cargo sifr types --json` to discover the available objects and their
-properties. The [authoring guide](AGENTS.md) covers expressions, beats,
-clips, cameras, audio cues and edits. For more scenes, try
-[Riemann sums](examples/riemann.json), [vector fields](examples/fields.json)
-or [a 3D surface](examples/surface3d.json).
+Sifr includes a [Model Context Protocol](https://modelcontextprotocol.io/)
+server. An agent can inspect a scene, edit it, check the layout, and see
+the frames it rendered. The [authoring guide](AGENTS.md) explains the
+document format, expressions, cameras and timeline.
 
-For a client that supports the Model Context Protocol (MCP), build the
-server once and try it with the folder you created above.
+Build the CLI once and start the server with the scene folder you created above.
 
 ```sh
 cargo build --release --locked -p sifr-cli
 target/release/sifr mcp --root scratch
 ```
 
-The server waits for messages on standard input. In the client, configure
-the absolute path to `target/release/sifr` (`sifr.exe` on Windows) as the
-command, with `mcp`, `--root` and the absolute path to your scene folder as
-three separate arguments. The agent can read and write files in that folder.
-Ask it to change the dot's color, render the last frame and check the layout.
+For an MCP client, set the command to the absolute path of
+`target/release/sifr` (`sifr.exe` on Windows). Pass `mcp`, `--root` and the
+absolute path of your scene folder as three arguments. The server uses
+standard input and output and can read and write files in that folder.
+
+Try asking your agent to make and verify a change.
+
+> Open scene.json. Add a tangent that follows the dot on the parabola.
+> Render the start, middle and end of its motion. Check that the line
+> touches the dot in all three frames.
 
 ## Build and test
 
@@ -81,7 +156,7 @@ cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 ```
 
-The video export tests use `ffmpeg` and `ffprobe` when available.
+Video tests use `ffmpeg` and `ffprobe` when available.
 
 | Crate | Role |
 | --- | --- |
