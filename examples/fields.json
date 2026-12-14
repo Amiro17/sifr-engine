@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [
+    { "id": "flow", "value": 0 }
+  ],
+  "nodes": [
+    { "id": "arrows", "type": "vectorField", "props": { "fn": { "expr": "[-y - x / 5, x - y / 5]" }, "xRange": [-2, 7.5], "yRange": [-4, 4], "step": [0.5, 0.5], "color": "#58c4dd", "colorHigh": "#fc6255" } },
+    { "id": "lines", "type": "streamLines", "props": { "fn": { "expr": "[-y - x / 5, x - y / 5]" }, "xRange": [-2, 7.5], "yRange": [-4, 4], "step": [0.6, 0.6], "length": 6, "window": 0.3, "phase": { "expr": "flow" }, "color": "#58c4dd", "colorHigh": "#ffd75e", "width": 0.035 } },
+    { "id": "f", "type": "math", "props": { "src": "\\vec{F}(x, y) = \\begin{bmatrix} -y - x/5 \\\\ x - y/5 \\end{bmatrix}", "pos": [-4.8, 0.3], "size": 0.55 } },
+    { "id": "note", "type": "text", "props": { "src": "a spiral sink", "pos": [-4.8, -1.2], "size": 0.4, "color": "#b8bfcc" } }
+  ],
+  "beats": [
+    {
+      "id": "arrows_in",
+      "frames": 90,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "arrows", "frames": 60 },
+        { "id": "c2", "type": "create", "node": "f", "style": "write", "offset": 20, "frames": 50 },
+        { "id": "c3", "type": "create", "node": "note", "style": "fade", "offset": 60, "frames": 30 }
+      ]
+    },
+    {
+      "id": "flowing",
+      "frames": 300,
+      "clips": [
+        { "id": "c4", "type": "create", "node": "lines", "style": "fade", "frames": 40 },
+        { "id": "t1", "type": "tween", "target": "arrows.opacity", "to": 0.25, "frames": 60 },
+        { "id": "t2", "type": "tween", "target": "flow", "to": 3, "ease": "linear" }
+      ]
+    },
+    { "id": "hold", "frames": 30, "clips": [] }
+  ],
+  "audio": []
+}

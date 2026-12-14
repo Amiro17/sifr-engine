@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "title", "type": "math", "props": { "src": "\\text{When is } x^2 \\text{ equal to } 2^x \\text{?}", "pos": [0, 3.4], "size": 0.55 } },
+    { "id": "values", "type": "table", "props": { "rows": "x & x^2 & 2^x \\\\ 0 & 0 & 1 \\\\ 1 & 1 & 2 \\\\ 2 & 4 & 4 \\\\ 3 & 9 & 8 \\\\ 4 & 16 & 16", "pos": [-3.9, -0.3], "size": 0.5, "lines": "header" } },
+    { "id": "loop", "type": "code", "props": { "language": "python", "pos": [2.7, -0.3], "size": 0.3, "src": "def table(n):\n    for x in range(n):\n        print(x, x**2, 2**x)" } },
+    { "id": "search", "type": "code", "props": { "language": "python", "pos": [2.7, -0.3], "size": 0.3, "src": "def table(n):\n    for x in range(n):\n        if x**2 == 2**x:\n            print(x)" } }
+  ],
+  "beats": [
+    {
+      "id": "rows",
+      "frames": 130,
+      "clips": [
+        { "id": "c0", "type": "create", "node": "title", "style": "fade", "frames": 30 },
+        { "id": "r1", "type": "create", "node": "values", "part": "r1", "style": "write", "offset": 10, "frames": 25 },
+        { "id": "r2", "type": "create", "node": "values", "part": "r2", "style": "fade", "offset": 35, "frames": 15 },
+        { "id": "r3", "type": "create", "node": "values", "part": "r3", "style": "fade", "offset": 50, "frames": 15 },
+        { "id": "r4", "type": "create", "node": "values", "part": "r4", "style": "fade", "offset": 65, "frames": 15 },
+        { "id": "r5", "type": "create", "node": "values", "part": "r5", "style": "fade", "offset": 80, "frames": 15 },
+        { "id": "r6", "type": "create", "node": "values", "part": "r6", "style": "fade", "offset": 95, "frames": 15 }
+      ]
+    },
+    {
+      "id": "code",
+      "frames": 100,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "loop", "style": "write", "frames": 80 }
+      ]
+    },
+    {
+      "id": "finding",
+      "frames": 150,
+      "clips": [
+        { "id": "m1", "type": "morph", "from": "loop", "to": "search", "frames": 60 },
+        { "id": "h1", "type": "indicate", "node": "values", "part": "r4", "style": "box", "offset": 60, "frames": 80 },
+        { "id": "h2", "type": "indicate", "node": "values", "part": "r6", "style": "box", "offset": 70, "frames": 80 },
+        { "id": "h3", "type": "indicate", "node": "search", "part": "line3", "style": "box", "color": "#58c4dd", "offset": 60, "frames": 80 }
+      ]
+    },
+    { "id": "hold", "frames": 30, "clips": [] }
+  ],
+  "audio": []
+}

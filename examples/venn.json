@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "A", "type": "circle", "props": { "pos": [-1.0, 0.3], "radius": 1.7, "color": "#58c4dd" } },
+    { "id": "B", "type": "circle", "props": { "pos": [1.0, 0.3], "radius": 1.7, "color": "#fc6255" } },
+    { "id": "both", "type": "boolean", "props": { "a": "A", "b": "B", "op": "intersection" } },
+    { "id": "either", "type": "boolean", "props": { "a": "A", "b": "B", "op": "union", "fill": "#ffd75e44" } },
+    { "id": "only", "type": "boolean", "props": { "a": "A", "b": "B", "op": "difference" } },
+    { "id": "one", "type": "boolean", "props": { "a": "A", "b": "B", "op": "xor" } },
+    { "id": "la", "type": "math", "props": { "src": "A", "attach": "A", "offset": [-1.45, 1.35], "color": "#58c4dd" } },
+    { "id": "lb", "type": "math", "props": { "src": "B", "attach": "B", "offset": [1.45, 1.35], "color": "#fc6255" } },
+    { "id": "f1", "type": "math", "props": { "src": "A \\cap B", "pos": [0, -2.6] } },
+    { "id": "f2", "type": "math", "props": { "src": "A \\cup B", "pos": [0, -2.6] } },
+    { "id": "f3", "type": "math", "props": { "src": "A \\setminus B", "pos": [0, -2.6] } },
+    { "id": "f4", "type": "math", "props": { "src": "A \\,\\triangle\\, B", "pos": [0, -2.6] } }
+  ],
+  "beats": [
+    {
+      "id": "draw",
+      "frames": 70,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "A", "frames": 40 },
+        { "id": "c2", "type": "create", "node": "B", "offset": 15, "frames": 40 },
+        { "id": "c3", "type": "create", "node": "la", "style": "fade", "offset": 30, "frames": 30 },
+        { "id": "c4", "type": "create", "node": "lb", "style": "fade", "offset": 40, "frames": 30 }
+      ]
+    },
+    {
+      "id": "overlap",
+      "frames": 70,
+      "clips": [
+        { "id": "c5", "type": "create", "node": "both", "style": "fade", "frames": 30 },
+        { "id": "c6", "type": "create", "node": "f1", "style": "write", "offset": 10, "frames": 40 }
+      ]
+    },
+    {
+      "id": "follow",
+      "frames": 100,
+      "clips": [
+        { "id": "t1", "type": "tween", "target": "B.pos", "to": [2.2, 0.3], "frames": 45 },
+        { "id": "t2", "type": "tween", "target": "B.pos", "to": [1.0, 0.3], "offset": 55, "frames": 45 }
+      ]
+    },
+    {
+      "id": "union",
+      "frames": 60,
+      "clips": [
+        { "id": "m1", "type": "morph", "from": "both", "to": "either", "frames": 45 },
+        { "id": "m2", "type": "morph", "from": "f1", "to": "f2", "frames": 45 }
+      ]
+    },
+    {
+      "id": "difference",
+      "frames": 60,
+      "clips": [
+        { "id": "m3", "type": "morph", "from": "either", "to": "only", "frames": 45 },
+        { "id": "m4", "type": "morph", "from": "f2", "to": "f3", "frames": 45 }
+      ]
+    },
+    {
+      "id": "xor",
+      "frames": 90,
+      "clips": [
+        { "id": "m5", "type": "morph", "from": "only", "to": "one", "frames": 45 },
+        { "id": "m6", "type": "morph", "from": "f3", "to": "f4", "frames": 45 }
+      ]
+    }
+  ],
+  "audio": []
+}

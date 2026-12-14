@@ -1,0 +1,46 @@
+# Licensing Sifr Engine
+
+Copyright © 2026 Amir Alayoubi and the Sifr Engine contributors.
+
+Amir Alayoubi offers the original engine, CLI, documentation, examples
+and test fixtures under the [GNU Affero General Public License, version 3
+only](LICENSE) (SPDX `AGPL-3.0-only`). You may redistribute and modify
+these materials under that license. The program comes without warranty
+to the extent permitted by law. See sections 15 and 16 of the license.
+
+## Which terms fit my use?
+
+**Making videos.** You can use Sifr to create and sell videos, teach a
+class or render work for a client. Running the engine does not by itself
+put your own scenes or exported videos under the AGPL. Section 2 covers
+output that itself contains covered material. Check the rights to
+artwork, music, examples and other content you include.
+
+**Using the engine commercially.** The AGPL permits commercial use.
+When distributing copies, follow the applicable notice, licensing and
+source requirements in sections 4 through 6. If you modify the program
+and users interact with that version remotely over a network, section
+13 requires an offer of its corresponding source to those users, at
+no charge. Whether other code forms one covered work with Sifr depends
+on the integration.
+
+**Negotiating different terms.** If your organization needs permissions
+beyond the AGPL, ask Amir Alayoubi about a paid commercial license at
+[contact@sifrstudio.app](mailto:contact@sifrstudio.app?subject=Sifr%20Engine%20licensing).
+Include the product, the Sifr components and versions, your planned
+modifications, and how customers will access or receive the software.
+Alternative rights require a separate written agreement. Buying a Studio
+subscription does not change the license on this repository.
+
+## Other components
+
+- The [bundled fonts](crates/sifr-core/fonts/NOTICE.txt) retain their
+  respective licenses. Keep the notices when redistributing them.
+- Rust dependencies are identified in [Cargo.lock](Cargo.lock) and
+  retain their own licenses. FFmpeg is an external executable.
+- The [example graphics](examples/files/README.md) include their generator.
+- Sifr Studio is distributed separately. This repository includes the
+  command that launches an installed copy.
+
+The [license text](LICENSE) governs the open-source grant. For the
+terms of contributions to Sifr, see [CONTRIBUTING.md](CONTRIBUTING.md).

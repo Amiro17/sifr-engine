@@ -1,0 +1,739 @@
+//! Video export: render every frame in parallel and pipe them, in order, to
+//! ffmpeg as raw RGBA.
+//!
+//! Frames are pure functions of the document, so workers render them
+//! independently. A writer feeds ffmpeg strictly in frame order, and
+//! workers never run more than a few pictures ahead of it, so memory stays
+//! bounded.
+//!
+//! A run of frames in which nothing moves is one picture: it is evaluated,
+//! drawn and converted once, and written as many times as it has frames
+//! (see `Prepared::still`). In an explanation most frames are such holds.
+//!
+//! Each render thread keeps its canvas from picture to picture
+//! (`video::Painter`), so a picture costs what it shows, not the size of
+//! the frame: what matters at 4K.
+//!
+//! Every picture is evaluated once before ffmpeg starts (on all threads),
+//! so a frame that fails (say `sqrt(-1)`) is reported by number instead of
+//! halfway through an encode.
+//!
+//! Colour: RGB is converted to Y'CbCr with the BT.709 matrix at TV range,
+//! and the file is tagged to match, so players show the colours the
+//! renderer drew. For MP4 and WebM the render threads convert (4:2:0, a
+//! third of the bytes to pipe); ffmpeg converts for ProRes and GIF. Frames
+//! are composited over black (video has no alpha).
+
+use std::collections::{BTreeMap, HashMap};
+use std::io::{BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::mpsc::sync_channel;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Instant;
+
+use serde::Serialize;
+use sifr_core::captions::{self, Cue};
+use sifr_core::{Problem, Session};
+use sifr_raster::video::{self, Overlay};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Format {
+    Mp4,
+    Webm,
+    Mov,
+    Gif,
+}
+
+impl Format {
+    pub fn from_path(path: &Path) -> Option<Format> {
+        match path.extension()?.to_str()?.to_ascii_lowercase().as_str() {
+            "mp4" | "m4v" => Some(Format::Mp4),
+            "webm" => Some(Format::Webm),
+            "mov" => Some(Format::Mov),
+            "gif" => Some(Format::Gif),
+            _ => None,
+        }
+    }
+
+    /// Whether the render threads hand ffmpeg `yuv420p` frames (already
+    /// converted with BT.709) instead of RGBA ones.
+    fn takes_yuv(self) -> bool {
+        matches!(self, Format::Mp4 | Format::Webm)
+    }
+
+    fn muxer(self) -> &'static str {
+        match self {
+            Format::Mp4 => "mp4",
+            Format::Webm => "webm",
+            Format::Mov => "mov",
+            Format::Gif => "gif",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Progress {
+    /// A single updating line on stderr.
+    Human,
+    /// JSON lines on stderr: `{"progress": {"done": n, "total": m}}`.
+    Json,
+    None,
+}
+
+pub struct Options {
+    pub out: PathBuf,
+    pub width: u32,
+    pub height: u32,
+    /// First frame (inclusive) and end frame (exclusive).
+    pub range: (u32, u32),
+    /// Quality: lower is better. Defaults per format.
+    pub crf: Option<u32>,
+    /// GIF frame rate (GIF delays are in 1/100 s, so 60 fps is not exact).
+    pub gif_fps: u32,
+    pub threads: usize,
+    pub ffmpeg: PathBuf,
+    pub progress: Progress,
+    pub audio: bool,
+    /// Write the captions next to the output as `.srt`.
+    pub captions: bool,
+    /// Draw the captions into the frames.
+    pub burn_captions: bool,
+    /// Draw Sifr's mark into a corner of every frame.
+    pub watermark: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Report {
+    pub written: PathBuf,
+    pub format: Format,
+    pub width: u32,
+    pub height: u32,
+    pub fps: u32,
+    pub first_frame: u32,
+    pub frames: u32,
+    /// How many pictures were drawn: a run of frames in which nothing
+    /// moves is drawn once and written for each of its frames.
+    pub pictures: usize,
+    pub seconds: f64,
+    pub audio_tracks: usize,
+    pub threads: usize,
+    pub elapsed_seconds: f64,
+    pub render_fps: f64,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<String>,
+}
+
+fn problem(code: &str, message: impl Into<String>) -> Problem {
+    Problem::new(code, message)
+}
+
+/// The length of an audio file in seconds, by decoding it with ffmpeg
+/// (8 kHz mono, 16-bit) and counting the samples.
+pub fn audio_seconds(ffmpeg: &Path, path: &Path) -> Result<f64, Problem> {
+    let output = Command::new(ffmpeg)
+        .args(["-v", "error", "-nostdin", "-i"])
+        .arg(path)
+        .args(["-ac", "1", "-ar", "8000", "-f", "s16le", "-"])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| {
+            problem(
+                "ffmpeg-missing",
+                format!("cannot run ffmpeg ({}): {e}", ffmpeg.display()),
+            )
+            .with_hint("install ffmpeg and put it on PATH, or pass --ffmpeg <path>")
+        })?;
+    if !output.status.success() {
+        let message = String::from_utf8_lossy(&output.stderr);
+        return Err(problem(
+            "ffmpeg",
+            format!("cannot read {}: {}", path.display(), message.trim()),
+        ));
+    }
+    Ok(output.stdout.len() as f64 / 2.0 / 8000.0)
+}
+
+/// Measured lengths (seconds) of the scene's audio tracks by id: all of
+/// them, or only those with a caption. For captions a missing file is left
+/// out (its caption then runs to the end of its beat); for fitting it is an
+/// error.
+pub fn measure_audio(
+    session: &Session,
+    scene_dir: &Path,
+    ffmpeg: &Path,
+    only_captioned: bool,
+) -> Result<HashMap<String, f64>, Problem> {
+    let mut out = HashMap::new();
+    for t in &session.document().audio {
+        if only_captioned && t.caption.is_none() {
+            continue;
+        }
+        let path = scene_dir.join(&t.src);
+        if !path.is_file() {
+            if only_captioned {
+                continue;
+            }
+            return Err(problem(
+                "io",
+                format!("audio track `{}`: no file at {}", t.id, path.display()),
+            )
+            .with_hint("audio `src` is a path relative to the scene file"));
+        }
+        out.insert(t.id.to_string(), audio_seconds(ffmpeg, &path)?);
+    }
+    Ok(out)
+}
+
+/// An audio track resolved for ffmpeg.
+struct Track {
+    path: PathBuf,
+    /// Start in seconds relative to the first exported frame (may be < 0).
+    start: f64,
+    gain: f64,
+}
+
+fn audio_tracks(session: &Session, scene_dir: &Path, first: u32) -> Result<Vec<Track>, Problem> {
+    let compiled = session.compiled()?;
+    let fps = f64::from(session.document().fps);
+    session
+        .document()
+        .audio
+        .iter()
+        .map(|t| {
+            let path = scene_dir.join(&t.src);
+            if !path.is_file() {
+                return Err(problem(
+                    "io",
+                    format!("audio track `{}`: no file at {}", t.id, path.display()),
+                )
+                .with_hint("audio `src` is a path relative to the scene file"));
+            }
+            let beat = compiled.beat_start(t.beat.as_str()).unwrap_or(0);
+            let start_frame = i64::from(beat) + i64::from(t.offset) - i64::from(first);
+            Ok(Track {
+                path,
+                start: start_frame as f64 / fps,
+                gain: t.gain,
+            })
+        })
+        .collect()
+}
+
+fn ffmpeg_args(
+    opts: &Options,
+    format: Format,
+    fps: u32,
+    tracks: &[Track],
+    tmp: &Path,
+) -> Vec<String> {
+    let s = |v: &str| v.to_owned();
+    let (w, h) = (opts.width, opts.height);
+    let frames = opts.range.1 - opts.range.0;
+    let mut args = vec![
+        s("-hide_banner"),
+        s("-loglevel"),
+        s("error"),
+        s("-y"),
+        s("-f"),
+        s("rawvideo"),
+        s("-pix_fmt"),
+        s(if format.takes_yuv() {
+            "yuv420p"
+        } else {
+            "rgba"
+        }),
+    ];
+    args.extend([
+        s("-s"),
+        format!("{w}x{h}"),
+        s("-framerate"),
+        fps.to_string(),
+        s("-i"),
+        s("-"),
+    ]);
+    for t in tracks {
+        args.extend([s("-i"), t.path.display().to_string()]);
+    }
+    // Tag the frames (ffmpeg takes the stream's colour tags from the frames,
+    // not only from the options). Frames that arrive as Y'CbCr are BT.709
+    // already and pass through untouched; where ffmpeg converts, it uses
+    // the BT.709 matrix.
+    let bt709 = "scale=out_color_matrix=bt709:out_range=tv";
+    let tag_frames = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv";
+    let tags = [
+        "-colorspace",
+        "bt709",
+        "-color_primaries",
+        "bt709",
+        "-color_trc",
+        "bt709",
+        "-color_range",
+        "tv",
+    ];
+    match format {
+        Format::Mp4 => {
+            args.extend([s("-vf"), s(tag_frames)]);
+            // No forced profile: x264 picks High for 8-bit 4:2:0, and lossless
+            // (--crf 0) needs High 4:4:4 Predictive.
+            args.extend([s("-c:v"), s("libx264"), s("-preset"), s("medium")]);
+            args.extend([
+                s("-crf"),
+                opts.crf.unwrap_or(18).to_string(),
+                s("-movflags"),
+                s("+faststart"),
+            ]);
+            args.extend(tags.map(s));
+        }
+        Format::Webm => {
+            args.extend([s("-vf"), s(tag_frames)]);
+            args.extend([
+                s("-c:v"),
+                s("libvpx-vp9"),
+                s("-b:v"),
+                s("0"),
+                s("-row-mt"),
+                s("1"),
+            ]);
+            args.extend([s("-crf"), opts.crf.unwrap_or(30).to_string()]);
+            args.extend(tags.map(s));
+        }
+        Format::Mov => {
+            args.extend([s("-vf"), format!("{bt709},format=yuv422p10le,{tag_frames}")]);
+            args.extend([s("-c:v"), s("prores_ks"), s("-profile:v"), s("3")]);
+            args.extend(tags.map(s));
+        }
+        Format::Gif => {
+            args.extend([
+                s("-vf"),
+                format!(
+                    "fps={},split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a",
+                    opts.gif_fps
+                ),
+                s("-loop"),
+                s("0"),
+            ]);
+        }
+    }
+    if !tracks.is_empty() {
+        let mut graph = String::new();
+        for (i, t) in tracks.iter().enumerate() {
+            let input = i + 1;
+            let trim = (-t.start).max(0.0);
+            let delay_ms = (t.start.max(0.0) * 1000.0).round() as u64;
+            graph.push_str(&format!(
+                "[{input}:a]atrim=start={trim:.6},asetpts=PTS-STARTPTS,adelay={delay_ms}:all=1,volume={:.6}[a{i}];",
+                t.gain
+            ));
+        }
+        if tracks.len() == 1 {
+            graph.push_str("[a0]anull[aout]");
+        } else {
+            for i in 0..tracks.len() {
+                graph.push_str(&format!("[a{i}]"));
+            }
+            graph.push_str(&format!(
+                "amix=inputs={}:normalize=0:duration=longest[aout]",
+                tracks.len()
+            ));
+        }
+        args.extend([
+            s("-filter_complex"),
+            graph,
+            s("-map"),
+            s("0:v"),
+            s("-map"),
+            s("[aout]"),
+        ]);
+        match format {
+            Format::Mp4 => args.extend([s("-c:a"), s("aac"), s("-b:a"), s("192k")]),
+            Format::Webm => args.extend([s("-c:a"), s("libopus"), s("-b:a"), s("160k")]),
+            Format::Mov => args.extend([s("-c:a"), s("pcm_s16le")]),
+            Format::Gif => {}
+        }
+    }
+    // An explicit duration: the piped video defines it, audio is cut to it.
+    args.extend([
+        s("-t"),
+        format!("{:.6}", f64::from(frames) / f64::from(fps)),
+    ]);
+    args.extend([s("-f"), s(format.muxer()), tmp.display().to_string()]);
+    args
+}
+
+/// Keep the last lines ffmpeg printed, read on a thread of their own so a
+/// chatty ffmpeg can never block on a full pipe.
+fn drain(child: &mut Child) -> std::thread::JoinHandle<Vec<String>> {
+    let stderr = child.stderr.take().expect("stderr is piped");
+    std::thread::spawn(move || {
+        let mut tail: Vec<String> = Vec::new();
+        for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+            tail.push(line);
+            if tail.len() > 40 {
+                tail.remove(0);
+            }
+        }
+        tail
+    })
+}
+
+/// Where the render threads and the writer are, in pictures (indices into
+/// the list of pictures to draw).
+struct Window {
+    next: usize,
+    written: usize,
+}
+
+/// Evaluate every picture's frame on `threads` threads, before anything is
+/// encoded. The problem is the lowest frame that fails, as when they were
+/// checked one after another.
+fn preflight(session: &Session, shots: &[(u32, u32)], threads: usize) -> Result<(), Problem> {
+    let next = AtomicUsize::new(0);
+    let lowest = AtomicU32::new(u32::MAX);
+    let failed: Mutex<Option<(u32, Problem)>> = Mutex::new(None);
+    std::thread::scope(|scope| {
+        for _ in 0..threads.min(shots.len()).max(1) {
+            scope.spawn(|| {
+                let Ok(compiled) = session.compiled() else {
+                    return;
+                };
+                loop {
+                    let Some(&(f, _)) = shots.get(next.fetch_add(1, Ordering::Relaxed)) else {
+                        return;
+                    };
+                    // Frames are handed out in order: past a failure, no
+                    // lower frame is left to hand out.
+                    if f > lowest.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    if let Err(e) = compiled.evaluate(f) {
+                        lowest.fetch_min(f, Ordering::Relaxed);
+                        let mut slot = failed.lock().expect("failure lock");
+                        if slot.as_ref().is_none_or(|(g, _)| f < *g) {
+                            *slot = Some((f, Problem::from(&e)));
+                        }
+                    }
+                }
+            });
+        }
+    });
+    match failed.into_inner().expect("failure lock") {
+        None => Ok(()),
+        Some((f, mut p)) => {
+            p.message = format!("frame {f}: {}", p.message);
+            Err(p.with_hint(
+                "fix the expression, or export a frame range that avoids it with --from/--to",
+            ))
+        }
+    }
+}
+
+/// Export the session's document. `scene_dir` resolves audio paths.
+pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Report, Problem> {
+    let started = Instant::now();
+    let format = Format::from_path(&opts.out).ok_or_else(|| {
+        problem("usage", format!("cannot export to {}", opts.out.display()))
+            .with_hint("use a .mp4, .webm, .mov or .gif output file")
+    })?;
+    let (w, h) = (opts.width, opts.height);
+    if format != Format::Gif && (w % 2 != 0 || h % 2 != 0) {
+        return Err(problem(
+            "usage",
+            format!("video size {w}x{h} must have even width and height"),
+        )
+        .with_hint("try 1920x1080, 1280x720 or 3840x2160"));
+    }
+    let (first, end) = opts.range;
+    if end <= first {
+        return Err(problem(
+            "usage",
+            format!("empty frame range {first}..{end}"),
+        ));
+    }
+    let fps = session.document().fps;
+    let total = end - first;
+
+    let threads = if opts.threads == 0 {
+        std::thread::available_parallelism().map_or(4, |n| n.get())
+    } else {
+        opts.threads
+    }
+    .clamp(1, 64);
+
+    // Captions, timed against the measured length of captioned tracks.
+    let fps_f = f64::from(fps);
+    let cues = if opts.captions || opts.burn_captions {
+        let seconds = measure_audio(session, scene_dir, &opts.ffmpeg, true)?;
+        captions::cues(&session.compiled()?, &seconds)
+    } else {
+        Vec::new()
+    };
+    let cue_list = &cues;
+
+    // The pictures to draw: a run of frames in which nothing moves is one
+    // picture, shown for all its frames. A caption drawn into the frames
+    // starts a new picture where it changes.
+    let shots = video::shots(
+        session.prepared(),
+        first,
+        end,
+        opts.burn_captions.then_some(cue_list.as_slice()),
+        fps,
+    );
+    let shots = &shots;
+
+    // Pre-flight: every picture must evaluate.
+    preflight(session, shots, threads)?;
+
+    let mut notes = Vec::new();
+    let tracks = if !opts.audio || session.document().audio.is_empty() {
+        Vec::new()
+    } else if format == Format::Gif {
+        notes.push("GIF has no audio: the audio tracks were left out".into());
+        Vec::new()
+    } else {
+        audio_tracks(session, scene_dir, first)?
+    };
+    if format == Format::Gif && opts.gif_fps != fps {
+        notes.push(format!(
+            "GIF is written at {} fps (delays are whole 1/100 s); the scene is {fps} fps",
+            opts.gif_fps
+        ));
+    }
+
+    let tmp = opts.out.with_file_name(format!(
+        "{}.tmp~",
+        opts.out
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("export")
+    ));
+    let args = ffmpeg_args(opts, format, fps, &tracks, &tmp);
+    let mut child = Command::new(&opts.ffmpeg)
+        .args(&args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| {
+            problem(
+                "ffmpeg-missing",
+                format!("cannot run ffmpeg ({}): {e}", opts.ffmpeg.display()),
+            )
+            .with_hint("install ffmpeg and put it on PATH, or pass --ffmpeg <path>")
+        })?;
+    let stderr_tail = drain(&mut child);
+    let mut stdin = child.stdin.take().expect("stdin is piped");
+
+    // Workers run at most this many pictures ahead of the writer.
+    let window_size = threads * 2;
+    let window = Arc::new((
+        Mutex::new(Window {
+            next: 0,
+            written: 0,
+        }),
+        Condvar::new(),
+    ));
+    let cancel = AtomicBool::new(false);
+    let (tx, rx) = sync_channel::<(usize, Result<Vec<u8>, Problem>)>(window_size);
+    // Bitmaps decoded once, shared by every render thread.
+    let images = &video::bitmaps(session)?;
+
+    let mut write_error: Option<Problem> = None;
+    let mut last_report = Instant::now();
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            let tx = tx.clone();
+            let window = Arc::clone(&window);
+            let cancel = &cancel;
+            scope.spawn(move || {
+                let compiled = match session.compiled() {
+                    Ok(c) => c,
+                    Err(p) => {
+                        let _ = tx.send((0, Err(p)));
+                        return;
+                    }
+                };
+                let registry = session.registry();
+                // This thread's canvas, kept from picture to picture.
+                let mut painter = match video::Painter::new(w, h) {
+                    Ok(painter) => painter,
+                    Err(p) => {
+                        let _ = tx.send((0, Err(p)));
+                        return;
+                    }
+                };
+                loop {
+                    let index = {
+                        let (lock, cvar) = &*window;
+                        let mut state = lock.lock().expect("window lock");
+                        while state.next < shots.len()
+                            && state.next >= state.written + window_size
+                            && !cancel.load(Ordering::Relaxed)
+                        {
+                            state = cvar.wait(state).expect("window lock");
+                        }
+                        if state.next >= shots.len() || cancel.load(Ordering::Relaxed) {
+                            return;
+                        }
+                        state.next += 1;
+                        state.next - 1
+                    };
+                    let f = shots[index].0;
+                    let overlay = Overlay {
+                        caption: if opts.burn_captions {
+                            video::caption_at(cue_list, f, fps)
+                        } else {
+                            None
+                        },
+                        watermark: opts.watermark,
+                    };
+                    let result = painter
+                        .draw(&compiled, registry, f, overlay, images)
+                        .map(|()| {
+                            if format.takes_yuv() {
+                                painter.yuv420().to_vec()
+                            } else {
+                                painter.rgba().to_vec()
+                            }
+                        });
+                    if tx.send((index, result)).is_err() {
+                        return;
+                    }
+                }
+            });
+        }
+        drop(tx);
+
+        // The writer: pictures to ffmpeg strictly in order, each for as
+        // many frames as it shows.
+        let mut pending: BTreeMap<usize, Vec<u8>> = BTreeMap::new();
+        let mut next_to_write = 0;
+        let mut done = 0u32;
+        'pictures: for (index, result) in rx.iter() {
+            match result {
+                Ok(bytes) => {
+                    pending.insert(index, bytes);
+                }
+                Err(mut p) => {
+                    let f = shots.get(index).map_or(first, |shot| shot.0);
+                    p.message = format!("frame {f}: {}", p.message);
+                    write_error = Some(p);
+                    break;
+                }
+            }
+            while let Some(bytes) = pending.remove(&next_to_write) {
+                for _ in 0..shots[next_to_write].1 {
+                    if let Err(e) = stdin.write_all(&bytes) {
+                        write_error = Some(problem(
+                            "ffmpeg",
+                            format!("ffmpeg stopped reading frames: {e}"),
+                        ));
+                        break 'pictures;
+                    }
+                    done += 1;
+                    match opts.progress {
+                        Progress::Json if done.is_multiple_of(10) || done == total => {
+                            eprintln!("{{\"progress\":{{\"done\":{done},\"total\":{total}}}}}");
+                        }
+                        Progress::Human
+                            if last_report.elapsed().as_millis() >= 150 || done == total =>
+                        {
+                            let rate = f64::from(done) / started.elapsed().as_secs_f64().max(1e-9);
+                            eprint!("\rexporting frame {done}/{total} ({rate:.0} frames/s)   ");
+                            last_report = Instant::now();
+                        }
+                        _ => {}
+                    }
+                }
+                next_to_write += 1;
+                let (lock, cvar) = &*window;
+                lock.lock().expect("window lock").written = next_to_write;
+                cvar.notify_all();
+            }
+        }
+        if write_error.is_some() {
+            {
+                // Under the lock, so a worker cannot check the flag, miss
+                // this store and then wait for a wake-up that never comes.
+                let _held = window.0.lock().expect("window lock");
+                cancel.store(true, Ordering::Relaxed);
+            }
+            window.1.notify_all();
+            // Drain so blocked workers can finish.
+            for _ in rx.iter() {}
+        }
+    });
+    if opts.progress == Progress::Human {
+        eprintln!();
+    }
+
+    drop(stdin); // end of input: ffmpeg finishes the file
+    if let Some(p) = write_error {
+        let _ = child.kill();
+        let _ = child.wait();
+        let tail = stderr_tail.join().unwrap_or_default();
+        let _ = std::fs::remove_file(&tmp);
+        return Err(with_tail(p, &tail));
+    }
+    let status = child
+        .wait()
+        .map_err(|e| problem("ffmpeg", format!("waiting for ffmpeg: {e}")))?;
+    let tail = stderr_tail.join().unwrap_or_default();
+    if !status.success() {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(with_tail(
+            problem("ffmpeg", format!("ffmpeg failed ({status})")),
+            &tail,
+        ));
+    }
+    std::fs::rename(&tmp, &opts.out)
+        .map_err(|e| problem("io", format!("cannot write {}: {e}", opts.out.display())))?;
+    if opts.captions {
+        // Timed from the first exported frame.
+        let (offset, len) = (f64::from(first) / fps_f, f64::from(total) / fps_f);
+        let shifted: Vec<Cue> = cues
+            .iter()
+            .filter_map(|c| {
+                let (start, end) = ((c.start - offset).max(0.0), (c.end - offset).min(len));
+                (end > start).then(|| Cue {
+                    start,
+                    end,
+                    text: c.text.clone(),
+                })
+            })
+            .collect();
+        let path = opts.out.with_extension("srt");
+        std::fs::write(&path, captions::srt(&shifted))
+            .map_err(|e| problem("io", format!("cannot write {}: {e}", path.display())))?;
+        notes.push(format!("captions written to {}", path.display()));
+    }
+
+    let elapsed = started.elapsed().as_secs_f64();
+    Ok(Report {
+        written: opts.out.clone(),
+        format,
+        width: w,
+        height: h,
+        fps,
+        first_frame: first,
+        frames: total,
+        pictures: shots.len(),
+        seconds: f64::from(total) / f64::from(fps),
+        audio_tracks: tracks.len(),
+        threads,
+        elapsed_seconds: elapsed,
+        render_fps: f64::from(total) / elapsed.max(1e-9),
+        notes,
+    })
+}
+
+fn with_tail(mut p: Problem, tail: &[String]) -> Problem {
+    if !tail.is_empty() {
+        p.message = format!("{}\n{}", p.message, tail.join("\n"));
+    }
+    p
+}

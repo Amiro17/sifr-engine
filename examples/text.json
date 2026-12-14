@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "Text, set in three faces", "pos": [0, 3.4], "size": 0.6, "font": "sans", "bold": true } },
+    { "id": "title2", "type": "text", "props": { "src": "Text, shaped and wrapped", "pos": [0, 3.4], "size": 0.6, "font": "sans", "bold": true } },
+    { "id": "para", "type": "text", "props": {
+      "src": "A **paragraph** wraps at spaces to the width it is given. Formulas sit in the line: a circle's area is $\\pi r^2$, and *italic* and **bold** words mix with it.",
+      "pos": [-3.8, 0.4], "size": 0.38, "wrap": 6.4, "align": "left", "markup": true } },
+    { "id": "points", "type": "list", "props": {
+      "items": "Faces: serif, sans and mono\nStyles: **bold** and *italic*\n  shaped: ligatures (fi), kerning\n  accents: café, naïve, Zürich\nScripts: Ελληνικά, Русский\n  right to left: עברית, العربية\nInline math: $e^{i\\pi} + 1 = 0$",
+      "pos": [3.8, 0.1], "size": 0.32, "wrap": 6.8, "font": "sans" } },
+    { "id": "hello", "type": "text", "props": { "src": "שלום · مرحبا · Привет · Γειά", "pos": [0, -3.4], "size": 0.46, "font": "sans", "color": "#58c4dd" } }
+  ],
+  "beats": [
+    {
+      "id": "intro",
+      "frames": 60,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "title", "style": "write", "frames": 50 }
+      ]
+    },
+    {
+      "id": "prose",
+      "frames": 80,
+      "clips": [
+        { "id": "c2", "type": "create", "node": "para", "style": "fade", "shift": [0, -0.3], "frames": 50 }
+      ]
+    },
+    {
+      "id": "items",
+      "frames": 160,
+      "clips": [
+        { "id": "i1", "type": "create", "node": "points", "part": "item1", "style": "fade", "shift": [0.4, 0], "frames": 30 },
+        { "id": "i2", "type": "create", "node": "points", "part": "item2", "style": "fade", "shift": [0.4, 0], "offset": 20, "frames": 30 },
+        { "id": "i3", "type": "create", "node": "points", "part": "item3", "style": "fade", "shift": [0.4, 0], "offset": 40, "frames": 30 },
+        { "id": "i4", "type": "create", "node": "points", "part": "item4", "style": "fade", "shift": [0.4, 0], "offset": 60, "frames": 30 },
+        { "id": "i5", "type": "create", "node": "points", "part": "item5", "style": "fade", "shift": [0.4, 0], "offset": 80, "frames": 30 },
+        { "id": "i6", "type": "create", "node": "points", "part": "item6", "style": "fade", "shift": [0.4, 0], "offset": 100, "frames": 30 },
+        { "id": "i7", "type": "create", "node": "points", "part": "item7", "style": "fade", "shift": [0.4, 0], "offset": 120, "frames": 30 }
+      ]
+    },
+    {
+      "id": "scripts",
+      "frames": 70,
+      "clips": [
+        { "id": "c3", "type": "create", "node": "hello", "style": "write", "frames": 60 }
+      ]
+    },
+    {
+      "id": "outro",
+      "frames": 80,
+      "clips": [
+        { "id": "m1", "type": "morph", "from": "title", "to": "title2", "frames": 50 },
+        { "id": "h1", "type": "indicate", "node": "points", "part": "item7", "style": "box", "offset": 30, "frames": 50 }
+      ]
+    }
+  ],
+  "audio": []
+}

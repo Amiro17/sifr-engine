@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "fps": 30,
+  "params": [],
+  "nodes": [
+    { "id": "ax", "type": "axes", "props": { "pos": [1, -0.4], "size": [11, 6.6], "xRange": [0, 4], "yRange": [0, 5] } },
+    { "id": "sum", "type": "math", "props": { "src": "\\sum_i f(x_i)\\, \\Delta x", "pos": [-5, 2.6] } },
+    { "id": "far", "type": "math", "props": { "src": "x^2", "pos": [12, 0] } },
+    { "id": "edge", "type": "circle", "props": { "pos": [7.6, -3], "radius": 1 } },
+    { "id": "a", "type": "math", "props": { "src": "a + b", "pos": [3, 3] } },
+    { "id": "b", "type": "math", "props": { "src": "c + d", "pos": [3.3, 3.1] } },
+    { "id": "tiny", "type": "text", "props": { "src": "fine print", "pos": [5, -2], "size": 0.1 } },
+    { "id": "d", "type": "dot", "props": { "pos": [-6, -3] } },
+    { "id": "lbl", "type": "text", "props": { "src": "P", "attach": "d" } }
+  ],
+  "beats": [
+    { "id": "b1", "frames": 30, "clips": [] },
+    { "id": "b2", "frames": 30, "clips": [{ "id": "k", "type": "create", "node": "d" }] }
+  ],
+  "audio": []
+}

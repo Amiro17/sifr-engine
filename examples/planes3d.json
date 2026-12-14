@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "Flat things, standing in space", "pos": [-3.6, 3.4], "size": 0.55 } },
+    { "id": "v", "type": "view3d", "props": { "pos": [0.8, -1.4], "scale": 1.15, "yaw": 38, "pitch": 24 } },
+
+    { "id": "ground", "type": "group3d", "props": { "view": "v" } },
+    { "id": "floor", "type": "plane", "props": { "group": "ground", "xRange": [-3, 3], "yRange": [-3, 3], "step": [1, 1], "faint": 0, "color": "#4a5263", "axisColor": "#7b8598" } },
+
+    { "id": "bowl", "type": "surface", "props": {
+      "view": "v", "fn": { "expr": "0.3 * (x^2 + y^2)" }, "xRange": [-1.5, 1.5], "yRange": [-1.5, 1.5], "resolution": [14, 14],
+      "colors": "#236b8e, #58c4dd, #ffd75e", "checker": "#ffffff26"
+    } },
+
+    { "id": "wall", "type": "group3d", "props": { "view": "v", "pos": [0, -3, 0], "rotate": [90, 0, 180] } },
+    { "id": "ax", "type": "axes", "props": { "group": "wall", "pos": [-1.5, 0], "size": [3, 1.8], "xRange": [-1.5, 1.5], "yRange": [0, 0.9], "color": "#b8bfcc" } },
+    { "id": "slice", "type": "plot", "props": { "group": "wall", "axes": "ax", "fn": { "expr": "0.3 * x^2" }, "color": "#ffd75e", "width": 0.06 } },
+    { "id": "rule", "type": "math", "props": { "group": "wall", "src": "z = 0.3\\,x^2", "pos": [0, 2.3], "size": 0.45, "color": "#ffd75e" } },
+
+    { "id": "block", "type": "cube", "props": { "view": "v", "pos": [2.2, 2.2, 0.6], "size": [1.2, 1.2, 1.2], "color": "#83c167" } },
+    { "id": "side", "type": "group3d", "props": { "view": "v", "pos": [2.81, 2.2, 0.6], "rotate": [90, 0, 90] } },
+    { "id": "name", "type": "math", "props": { "group": "side", "src": "1.2^3", "size": 0.5 } },
+    { "id": "top", "type": "group3d", "props": { "view": "v", "pos": [2.2, 2.2, 1.21], "rotate": [0, 0, 90] } },
+    { "id": "ring", "type": "circle", "props": { "group": "top", "radius": 0.4, "color": "#ffffff", "width": 0.05 } }
+  ],
+  "beats": [
+    { "id": "appear", "name": "A floor, a bowl, a block", "frames": 90, "clips": [
+      { "id": "c_title", "type": "create", "node": "title", "frames": 40 },
+      { "id": "c_v", "type": "create", "node": "v", "frames": 70 },
+      { "id": "c_floor", "type": "create", "node": "floor", "frames": 70 },
+      { "id": "c_name", "type": "create", "node": "name", "offset": 50, "frames": 40, "style": "write" },
+      { "id": "c_ring", "type": "create", "node": "ring", "offset": 50, "frames": 40 }
+    ] },
+    { "id": "wall_up", "name": "A graph on the wall", "frames": 120, "clips": [
+      { "id": "c_ax", "type": "create", "node": "ax", "frames": 50 },
+      { "id": "c_slice", "type": "create", "node": "slice", "offset": 40, "frames": 60 },
+      { "id": "c_rule", "type": "create", "node": "rule", "offset": 60, "frames": 50, "style": "write" }
+    ] },
+    { "id": "turn", "name": "Look around", "frames": 180, "clips": [
+      { "id": "t_yaw", "type": "tween", "target": "v.yaw", "to": 75, "ease": "easeInOut" },
+      { "id": "t_pitch", "type": "tween", "target": "v.pitch", "to": 32, "ease": "easeInOut" }
+    ] },
+    { "id": "hold", "name": "Hold", "frames": 40, "clips": [] }
+  ],
+  "audio": []
+}

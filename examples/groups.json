@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "Groups, copies and turns", "pos": [0, 3.5], "size": 0.5 } },
+    { "id": "bars", "type": "rect", "props": {
+      "repeat": 8,
+      "pos": { "expr": "[i * 0.8 - 6.3, -2.6 + (0.4 + 0.45 * i) / 2]" },
+      "size": { "expr": "[0.6, 0.4 + 0.45 * i]" },
+      "color": "#58c4dd", "fill": "#58c4dd66"
+    } },
+    { "id": "base", "type": "line", "props": { "from": [-6.8, -2.6], "to": [-0.4, -2.6], "color": "#888888" } },
+    { "id": "card", "type": "group", "props": { "pos": [3.5, 0] } },
+    { "id": "ring", "type": "circle", "props": { "radius": 1.4, "fill": "#fc625533", "group": "card" } },
+    { "id": "eq", "type": "math", "props": { "src": "\\pi r^2", "group": "card" } },
+    { "id": "tag", "type": "text", "props": { "src": "circle", "pos": [0, -2], "size": 0.4, "group": "card" } },
+    { "id": "card2", "type": "group", "props": { "pos": [3.5, 0], "rotate": 15 } },
+    { "id": "box", "type": "rect", "props": { "size": [2.6, 2.6], "color": "#83c167", "fill": "#83c16733", "group": "card2" } },
+    { "id": "eq2", "type": "math", "props": { "src": "s^2", "group": "card2" } },
+    { "id": "tag2", "type": "text", "props": { "src": "square", "pos": [0, -2], "size": 0.4, "group": "card2" } }
+  ],
+  "beats": [
+    { "id": "grow", "frames": 70, "clips": [
+      { "id": "k1", "type": "create", "node": "base", "frames": 20 },
+      { "id": "k2", "type": "create", "node": "bars", "lag": 0.35 }
+    ] },
+    { "id": "ripple", "frames": 50, "clips": [
+      { "id": "i1", "type": "indicate", "node": "bars", "lag": 0.5, "scale": 1.12 }
+    ] },
+    { "id": "show", "frames": 50, "clips": [
+      { "id": "k3", "type": "create", "node": "card", "lag": 0.5 }
+    ] },
+    { "id": "spin", "frames": 70, "clips": [
+      { "id": "t1", "type": "tween", "target": "card.rotate", "to": 15, "ease": "overshoot" },
+      { "id": "t2", "type": "tween", "target": "bars.opacity", "to": 0.35, "lag": 0.6 }
+    ] },
+    { "id": "swap", "frames": 70, "clips": [
+      { "id": "m1", "type": "morph", "from": "card", "to": "card2" }
+    ] },
+    { "id": "hold", "frames": 30, "clips": [] }
+  ],
+  "audio": []
+}

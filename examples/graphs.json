@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [{ "id": "t", "value": -3 }],
+  "nodes": [
+    { "id": "ax", "type": "axes", "props": { "pos": [-3.2, 0.6], "size": [7, 6], "xRange": [-1, 4], "yRange": [-1, 3], "grid": true, "tips": true, "xLabel": "x", "yLabel": "y" } },
+    { "id": "v", "type": "vector", "props": { "axes": "ax", "to": [3, 2] } },
+    { "id": "vl", "type": "math", "props": { "src": "\\vec{v}", "attach": "v", "offset": [-0.45, 0.3], "color": "#ffd75e", "size": 0.5 } },
+    { "id": "w", "type": "vector", "props": { "axes": "ax", "to": [1, -0.5], "color": "#58c4dd" } },
+    { "id": "nl", "type": "numberLine", "props": { "pos": [3.6, -2.6], "length": 7, "range": [-3, 3], "tips": "both" } },
+    { "id": "p", "type": "dot", "props": { "axes": "nl", "pos": { "expr": "[t, 0]" }, "color": "#fc6255" } },
+    { "id": "r", "type": "readout", "props": { "value": { "expr": "t" }, "prefix": "t = ", "attach": "p", "offset": [0, 0.6], "size": 0.45 } },
+    { "id": "big", "type": "readout", "props": { "value": { "expr": "t^2" }, "prefix": "t^2 = ", "decimals": 1, "pos": [3.6, 1.2] } }
+  ],
+  "beats": [
+    { "id": "draw", "frames": 60, "clips": [
+      { "id": "k1", "type": "create", "node": "ax" },
+      { "id": "k2", "type": "create", "node": "nl" },
+      { "id": "k5", "type": "create", "node": "p", "offset": 40, "frames": 20 },
+      { "id": "k6", "type": "create", "node": "r", "offset": 40, "frames": 20 },
+      { "id": "k7", "type": "create", "node": "big", "offset": 40, "frames": 20 }
+    ] },
+    { "id": "vectors", "frames": 40, "clips": [
+      { "id": "k3", "type": "create", "node": "v" },
+      { "id": "k4", "type": "create", "node": "w", "offset": 10, "frames": 30 },
+      { "id": "k8", "type": "create", "node": "vl", "offset": 20, "frames": 20 }
+    ] },
+    { "id": "slide", "frames": 120, "clips": [
+      { "id": "s1", "type": "tween", "target": "t", "to": 2.5 },
+      { "id": "s2", "type": "tween", "target": "w.to", "to": [2.5, 2.5] }
+    ] },
+    { "id": "hold", "frames": 30, "clips": [] }
+  ],
+  "audio": []
+}

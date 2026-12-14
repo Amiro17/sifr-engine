@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [{ "id": "s", "value": 0 }],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "Bodies from your own points", "pos": [0, 3.4], "size": 0.6 } },
+    { "id": "v", "type": "view3d", "props": { "pos": [0, -0.4], "scale": 1.3, "yaw": 35, "pitch": 22 } },
+    { "id": "box", "type": "mesh", "props": {
+      "view": "v", "pos": [0, -3.4, -0.7], "color": "#58c4dd", "edges": "#ffffff",
+      "vertices": { "expr": "[0,0,0, 1.4,0,0, 1.4,1.4,0, 0,1.4,0, s,0,1.4, 1.4+s,0,1.4, 1.4+s,1.4,1.4, s,1.4,1.4]" }
+    } },
+    { "id": "hull", "type": "mesh", "props": {
+      "view": "v", "color": "#83c167", "edges": "#ffffff",
+      "vertices": [0.9, 0, 0, -0.7, 0.5, 0, -0.5, -0.8, 0.1, 0.2, 0.9, 0.2, 0, 0, 1.1, 0.1, -0.1, -0.8, 0.6, 0.6, 0.7, -0.6, -0.2, 0.8, 0.7, -0.7, 0.5, 0, 0, 0.1]
+    } },
+    { "id": "ball", "type": "sphere", "props": { "view": "v", "pos": [0.11, 0.02, 0.26], "radius": 0.95, "color": "#83c167" } },
+    { "id": "roof", "type": "mesh", "props": {
+      "view": "v", "pos": [0, 2.2, -0.7], "color": "#f4a261", "edges": "#ffffff",
+      "vertices": [0, 0, 0, 1.4, 0, 0, 1.4, 1.4, 0, 0, 1.4, 0, 0, 0.7, 1, 1.4, 0.7, 1],
+      "faces": "0 1 5 4, 3 2 5 4"
+    } },
+    { "id": "box_label", "type": "text", "props": { "src": "eight corners, sheared", "attach": "box", "offset": [0.3, -1.5], "size": 0.36, "color": "#b8bfcc" } },
+    { "id": "hull_label", "type": "text", "props": { "src": "the hull of ten points", "attach": "hull", "offset": [0, -2.1], "size": 0.36, "color": "#b8bfcc" } },
+    { "id": "roof_label", "type": "text", "props": { "src": "two faces, open", "attach": "roof", "offset": [0.6, -1.3], "size": 0.36, "color": "#b8bfcc" } }
+  ],
+  "beats": [
+    { "id": "appear", "name": "Three bodies", "frames": 80, "clips": [
+      { "id": "c_title", "type": "create", "node": "title", "frames": 40 },
+      { "id": "c_box", "type": "create", "node": "box", "frames": 50 },
+      { "id": "c_hull", "type": "create", "node": "hull", "offset": 10, "frames": 50 },
+      { "id": "c_roof", "type": "create", "node": "roof", "offset": 20, "frames": 50 },
+      { "id": "c_l1", "type": "create", "node": "box_label", "offset": 40, "frames": 30 },
+      { "id": "c_l2", "type": "create", "node": "hull_label", "offset": 45, "frames": 30 },
+      { "id": "c_l3", "type": "create", "node": "roof_label", "offset": 50, "frames": 30 }
+    ] },
+    { "id": "shear", "name": "Shear the box", "frames": 90, "clips": [
+      { "id": "t_s", "type": "tween", "target": "s", "to": 0.9 }
+    ] },
+    { "id": "turn", "name": "Look around", "frames": 150, "clips": [
+      { "id": "t_yaw", "type": "tween", "target": "v.yaw", "to": -30, "ease": "easeInOut" },
+      { "id": "t_roll", "type": "tween", "target": "v.roll", "to": -6, "ease": "easeInOut" }
+    ] },
+    { "id": "round", "name": "Hull into a ball", "frames": 100, "clips": [
+      { "id": "m_ball", "type": "morph", "from": "hull", "to": "ball" },
+      { "id": "x_l2", "type": "exit", "node": "hull_label", "frames": 30 }
+    ] },
+    { "id": "hold", "name": "Hold", "frames": 40, "clips": [] }
+  ],
+  "audio": []
+}

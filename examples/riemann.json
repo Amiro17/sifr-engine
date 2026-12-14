@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [{ "id": "a", "value": 1 }],
+  "nodes": [
+    { "id": "ax", "type": "axes", "props": { "pos": [1.5, -0.6], "size": [10, 6.4], "xRange": [0, 4], "yRange": [0, 5] } },
+    { "id": "f", "type": "plot", "props": { "axes": "ax", "fn": { "expr": "x^2/4 + 1" } } },
+    { "id": "rs", "type": "riemann", "props": { "plot": "f", "domain": [0.5, 3.5], "count": 4, "sample": "mid" } },
+    { "id": "ar", "type": "area", "props": { "plot": "f", "domain": [0.5, 3.5] } },
+    { "id": "sum", "type": "math", "props": { "src": "\\sum_i f(x_i)\\, \\Delta x", "pos": [-5.6, 1.6] } },
+    { "id": "int", "type": "math", "props": { "src": "\\int_a^b f(x)\\, dx", "pos": [-5.6, 1.6] } },
+    { "id": "d", "type": "dot", "props": { "axes": "ax", "pos": { "expr": "[a, a^2/4 + 1]" } } },
+    { "id": "tg", "type": "tangent", "props": { "plot": "f", "x": { "expr": "a" }, "length": 2.5 } },
+    { "id": "slope", "type": "text", "props": { "src": "slope", "attach": "d", "offset": [-0.9, 0.5], "size": 0.4, "color": "#ffd75e" } }
+  ],
+  "beats": [
+    { "id": "graph", "frames": 60, "clips": [
+      { "id": "k1", "type": "create", "node": "ax" },
+      { "id": "k2", "type": "create", "node": "f", "offset": 15, "frames": 45 }
+    ] },
+    { "id": "boxes", "frames": 50, "clips": [
+      { "id": "k3", "type": "create", "node": "rs" },
+      { "id": "k4", "type": "create", "node": "sum" }
+    ] },
+    { "id": "refine", "frames": 100, "clips": [
+      { "id": "t1", "type": "tween", "target": "rs.count", "to": 40, "ease": "rushInto" }
+    ] },
+    { "id": "limit", "frames": 70, "clips": [
+      { "id": "t2", "type": "tween", "target": "rs.opacity", "to": 0 },
+      { "id": "k5", "type": "create", "node": "ar" },
+      { "id": "m1", "type": "morph", "from": "sum", "to": "int" }
+    ] },
+    { "id": "touch", "frames": 40, "clips": [
+      { "id": "k6", "type": "create", "node": "d" },
+      { "id": "k7", "type": "create", "node": "tg" },
+      { "id": "k8", "type": "create", "node": "slope" }
+    ] },
+    { "id": "slide", "frames": 120, "clips": [
+      { "id": "t3", "type": "tween", "target": "a", "to": 3.4, "ease": "doubleSmooth" }
+    ] },
+    { "id": "hold", "frames": 40, "clips": [
+      { "id": "i1", "type": "indicate", "node": "int", "frames": 30 }
+    ] }
+  ],
+  "audio": []
+}

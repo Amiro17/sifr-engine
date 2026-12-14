@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [
+    { "id": "T", "value": 0 },
+    { "id": "S", "value": 0 },
+    { "id": "turn", "value": 20 }
+  ],
+  "nodes": [
+    { "id": "pend", "type": "group", "props": {} },
+    { "id": "sol", "type": "ode", "props": { "group": "pend", "axes": "ax", "fn": { "expr": "[y, -sin(x)]" }, "start": [2.2, 0], "domain": { "expr": "[0, T]" }, "color": "#58c4dd" } },
+    { "id": "ax", "type": "axes", "props": { "group": "pend", "pos": [3.4, -0.2], "size": [6.4, 5.2], "xRange": [-3, 3], "yRange": [-2.5, 2.5], "xLabel": "\\theta", "yLabel": "\\omega", "ticks": [1, 1] } },
+    { "id": "state", "type": "dot", "props": { "group": "pend", "axes": "ax", "pos": { "expr": "sol.path(T)" }, "color": "#fc6255" } },
+    { "id": "ceiling", "type": "line", "props": { "group": "pend", "from": [-5.3, 2.3], "to": [-3.7, 2.3], "width": 0.06, "color": "#888888" } },
+    { "id": "rod", "type": "line", "props": { "group": "pend", "from": [-4.5, 2.3], "to": { "expr": "bob.pos" }, "width": 0.04 } },
+    { "id": "bob", "type": "dot", "props": { "group": "pend", "pos": { "expr": "[-4.5 + 2 * sin(sol.path(T)[0]), 2.3 - 2 * cos(sol.path(T)[0])]" }, "radius": 0.18, "color": "#fc6255" } },
+    { "id": "tr", "type": "trail", "props": { "target": "bob", "length": 90, "color": "#fc6255", "width": 0.05 } },
+    { "id": "eq", "type": "math", "props": { "group": "pend", "src": "\\ddot{\\theta} = -\\sin\\theta", "pos": [-4.5, -2.6] } },
+    { "id": "v", "type": "view3d", "props": { "pos": [2.2, -0.4], "scale": 0.11, "target": [0, 0, 25], "yaw": { "expr": "turn" }, "pitch": 12 } },
+    { "id": "lor", "type": "ode3d", "props": { "view": "v", "fn": { "expr": "[10 * (y - x), x * (28 - z) - y, x * y - 8 / 3 * z]" }, "start": [1, 1, 1], "domain": { "expr": "[0, S]" }, "dt": 0.005, "width": 0.018, "color": "#ffd75e" } },
+    { "id": "head", "type": "point3d", "props": { "view": "v", "pos": { "expr": "lor.path(S)" }, "radius": 0.08, "color": "#fc6255" } },
+    { "id": "lz", "type": "math", "props": { "src": "\\begin{aligned} \\dot{x} &= 10\\,(y - x) \\\\ \\dot{y} &= x\\,(28 - z) - y \\\\ \\dot{z} &= x y - \\tfrac{8}{3} z \\end{aligned}", "pos": [-4.6, 0.4] } }
+  ],
+  "beats": [
+    {
+      "id": "setup",
+      "frames": 75,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "ax", "frames": 50 },
+        { "id": "c2", "type": "create", "node": "ceiling", "frames": 20 },
+        { "id": "c3", "type": "create", "node": "rod", "offset": 15, "frames": 25 },
+        { "id": "c4", "type": "create", "node": "bob", "offset": 30, "frames": 20 },
+        { "id": "c5", "type": "create", "node": "state", "offset": 40, "frames": 20 },
+        { "id": "c6", "type": "create", "node": "eq", "style": "write", "offset": 35, "frames": 40 }
+      ]
+    },
+    {
+      "id": "swing",
+      "frames": 420,
+      "clips": [
+        { "id": "t1", "type": "tween", "target": "T", "to": 14, "ease": "linear" },
+        { "id": "c7", "type": "create", "node": "tr", "frames": 1 }
+      ]
+    },
+    {
+      "id": "away",
+      "frames": 40,
+      "clips": [
+        { "id": "x1", "type": "exit", "node": "pend", "style": "fade" },
+        { "id": "x2", "type": "exit", "node": "tr", "style": "fade" }
+      ]
+    },
+    {
+      "id": "lorenz",
+      "frames": 60,
+      "clips": [
+        { "id": "c8", "type": "create", "node": "v", "frames": 1 },
+        { "id": "c9", "type": "create", "node": "lz", "style": "write", "frames": 60 }
+      ]
+    },
+    {
+      "id": "chaos",
+      "frames": 480,
+      "clips": [
+        { "id": "t2", "type": "tween", "target": "S", "to": 30, "ease": "linear" },
+        { "id": "t3", "type": "tween", "target": "turn", "to": 110, "ease": "smooth" }
+      ]
+    },
+    { "id": "hold", "frames": 60, "clips": [] }
+  ],
+  "audio": []
+}

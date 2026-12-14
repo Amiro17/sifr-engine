@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "fps": 30,
+  "params": [],
+  "nodes": [
+    { "id": "heads", "type": "group" },
+    { "id": "l1", "type": "text", "props": { "group": "heads", "src": "triangle", "font": "sans", "size": 0.4, "pos": [-6.3, 3.2], "color": "#b8bfcc" } },
+    { "id": "a1", "type": "arrow", "props": { "group": "heads", "from": [-5.0, 3.2], "to": [-2.0, 3.2] } },
+    { "id": "l2", "type": "text", "props": { "group": "heads", "src": "stealth", "font": "sans", "size": 0.4, "pos": [-6.3, 2.0], "color": "#b8bfcc" } },
+    { "id": "a2", "type": "arrow", "props": { "group": "heads", "from": [-5.0, 2.0], "to": [-2.0, 2.0], "head": "stealth", "color": "#58c4dd" } },
+    { "id": "l3", "type": "text", "props": { "group": "heads", "src": "open", "font": "sans", "size": 0.4, "pos": [-6.3, 0.8], "color": "#b8bfcc" } },
+    { "id": "a3", "type": "arrow", "props": { "group": "heads", "from": [-5.0, 0.8], "to": [-2.0, 0.8], "head": "open", "width": 0.04, "color": "#83c167" } },
+    { "id": "l4", "type": "text", "props": { "group": "heads", "src": "circle", "font": "sans", "size": 0.4, "pos": [-6.3, -0.4], "color": "#b8bfcc" } },
+    { "id": "a4", "type": "arrow", "props": { "group": "heads", "from": [-5.0, -0.4], "to": [-2.0, -0.4], "head": "circle", "tips": "both", "color": "#ffd75e" } },
+    { "id": "l5", "type": "text", "props": { "group": "heads", "src": "square", "font": "sans", "size": 0.4, "pos": [-6.3, -1.6], "color": "#b8bfcc" } },
+    { "id": "a5", "type": "arrow", "props": { "group": "heads", "from": [-5.0, -1.6], "to": [-2.0, -1.6], "head": "square", "dash": "dashed", "color": "#fc6255" } },
+    { "id": "l6", "type": "text", "props": { "group": "heads", "src": "bar", "font": "sans", "size": 0.4, "pos": [-6.3, -2.8], "color": "#b8bfcc" } },
+    { "id": "a6", "type": "arrow", "props": { "group": "heads", "from": [-5.0, -2.8], "to": [-2.0, -2.8], "head": "bar", "tips": "both", "width": 0.04, "color": "#c792ea" } },
+
+    { "id": "nP", "type": "circle", "props": { "pos": [3.8, 2.5], "radius": 0.55, "color": "#58c4dd", "fill": "#58c4dd33" } },
+    { "id": "nQ", "type": "circle", "props": { "pos": [5.792, -0.95], "radius": 0.55, "color": "#83c167", "fill": "#83c16733" } },
+    { "id": "nR", "type": "circle", "props": { "pos": [1.808, -0.95], "radius": 0.55, "color": "#ffd75e", "fill": "#ffd75e33" } },
+    { "id": "tP", "type": "math", "props": { "src": "P", "pos": [3.8, 2.5], "size": 0.55 } },
+    { "id": "tQ", "type": "math", "props": { "src": "Q", "pos": [5.792, -0.95], "size": 0.55 } },
+    { "id": "tR", "type": "math", "props": { "src": "R", "pos": [1.808, -0.95], "size": 0.55 } },
+    { "id": "cPQ", "type": "arrow", "props": { "from": [4.511, 2.387], "to": [6.05, -0.278], "arc": -84, "head": "stealth", "width": 0.045 } },
+    { "id": "cQR", "type": "arrow", "props": { "from": [5.339, -1.509], "to": [2.261, -1.509], "arc": -84, "head": "stealth", "width": 0.045 } },
+    { "id": "cRP", "type": "arrow", "props": { "from": [1.55, -0.278], "to": [3.089, 2.387], "arc": -84, "head": "stealth", "width": 0.045, "dash": "dashed" } },
+
+    { "id": "track1", "type": "line", "props": { "from": [-5.0, 3.0], "to": [-1.5, 3.0], "dash": "dotted", "color": "#555c66", "width": 0.03 } },
+    { "id": "track2", "type": "line", "props": { "from": [-5.0, 1.8], "to": [-1.5, 1.8], "dash": "dotted", "color": "#555c66", "width": 0.03 } },
+    { "id": "track3", "type": "line", "props": { "from": [-5.0, 0.6], "to": [-1.5, 0.6], "dash": "dotted", "color": "#555c66", "width": 0.03 } },
+    { "id": "e1", "type": "text", "props": { "src": "bounce", "font": "sans", "size": 0.4, "pos": [-6.3, 3.0], "color": "#b8bfcc" } },
+    { "id": "e2", "type": "text", "props": { "src": "elastic", "font": "sans", "size": 0.4, "pos": [-6.3, 1.8], "color": "#b8bfcc" } },
+    { "id": "e3", "type": "text", "props": { "src": "back", "font": "sans", "size": 0.4, "pos": [-6.3, 0.6], "color": "#b8bfcc" } },
+    { "id": "d1", "type": "dot", "props": { "pos": [-5.0, 3.0], "radius": 0.14, "color": "#fc6255" } },
+    { "id": "d2", "type": "dot", "props": { "pos": [-5.0, 1.8], "radius": 0.14, "color": "#58c4dd" } },
+    { "id": "d3", "type": "dot", "props": { "pos": [-5.0, 0.6], "radius": 0.14, "color": "#83c167" } },
+
+    { "id": "ghost", "type": "line", "props": { "from": [-6.2, -1.6], "to": [-1.4, -1.6], "arc": -40, "dash": "dotted", "color": "#555c66", "width": 0.03 } },
+    { "id": "bow", "type": "arrow", "props": { "from": [-6.2, -1.6], "to": [-1.4, -1.6], "color": "#ffd75e" } },
+    { "id": "lbow", "type": "math", "props": { "src": "\\theta", "attach": "bow", "offset": [0, -0.42], "size": 0.45, "color": "#ffd75e" } }
+  ],
+  "beats": [
+    { "id": "heads_in", "name": "Heads", "frames": 75, "clips": [
+      { "id": "k_heads", "type": "create", "node": "heads", "lag": 0.25 }
+    ] },
+    { "id": "cycle", "name": "A cycle", "frames": 90, "clips": [
+      { "id": "k_nP", "type": "create", "node": "nP", "style": "grow", "ease": "easeOutBounce", "frames": 30 },
+      { "id": "k_nQ", "type": "create", "node": "nQ", "style": "grow", "ease": "easeOutBounce", "offset": 8, "frames": 30 },
+      { "id": "k_nR", "type": "create", "node": "nR", "style": "grow", "ease": "easeOutBounce", "offset": 16, "frames": 30 },
+      { "id": "k_tP", "type": "create", "node": "tP", "offset": 20, "frames": 15 },
+      { "id": "k_tQ", "type": "create", "node": "tQ", "offset": 28, "frames": 15 },
+      { "id": "k_tR", "type": "create", "node": "tR", "offset": 36, "frames": 15 },
+      { "id": "k_cPQ", "type": "create", "node": "cPQ", "offset": 40, "frames": 20, "ease": "easeInOutSine" },
+      { "id": "k_cQR", "type": "create", "node": "cQR", "offset": 52, "frames": 20, "ease": "easeInOutSine" },
+      { "id": "k_cRP", "type": "create", "node": "cRP", "offset": 64, "frames": 20, "ease": "easeInOutSine" }
+    ] },
+    { "id": "race", "name": "Eases", "frames": 135, "clips": [
+      { "id": "x_heads", "type": "exit", "node": "heads", "lag": 0.3, "frames": 30 },
+      { "id": "k_track1", "type": "create", "node": "track1", "offset": 25, "frames": 20 },
+      { "id": "k_track2", "type": "create", "node": "track2", "offset": 25, "frames": 20 },
+      { "id": "k_track3", "type": "create", "node": "track3", "offset": 25, "frames": 20 },
+      { "id": "k_e1", "type": "create", "node": "e1", "offset": 25, "frames": 15 },
+      { "id": "k_e2", "type": "create", "node": "e2", "offset": 25, "frames": 15 },
+      { "id": "k_e3", "type": "create", "node": "e3", "offset": 25, "frames": 15 },
+      { "id": "k_d1", "type": "create", "node": "d1", "offset": 30, "frames": 12 },
+      { "id": "k_d2", "type": "create", "node": "d2", "offset": 30, "frames": 12 },
+      { "id": "k_d3", "type": "create", "node": "d3", "offset": 30, "frames": 12 },
+      { "id": "t_d1", "type": "tween", "target": "d1.pos", "to": [-1.5, 3.0], "ease": "easeOutBounce", "offset": 50, "frames": 75 },
+      { "id": "t_d2", "type": "tween", "target": "d2.pos", "to": [-1.5, 1.8], "ease": "easeOutElastic", "offset": 50, "frames": 75 },
+      { "id": "t_d3", "type": "tween", "target": "d3.pos", "to": [-1.5, 0.6], "ease": "easeInOutBack", "offset": 50, "frames": 75 }
+    ] },
+    { "id": "bend", "name": "Bending", "frames": 120, "clips": [
+      { "id": "k_ghost", "type": "create", "node": "ghost", "frames": 20 },
+      { "id": "k_bow", "type": "create", "node": "bow", "offset": 10, "frames": 20 },
+      { "id": "k_lbow", "type": "create", "node": "lbow", "offset": 25, "frames": 15 },
+      { "id": "t_bow", "type": "tween", "target": "bow.arc", "to": -100, "ease": "easeOutElastic", "offset": 35, "frames": 80 }
+    ] },
+    { "id": "hold", "frames": 30, "clips": [] }
+  ],
+  "audio": []
+}

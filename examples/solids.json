@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [
+    { "id": "spin", "value": 0 }
+  ],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "The five regular solids", "pos": [0, 3.3], "size": 0.6 } },
+    { "id": "v", "type": "view3d", "props": { "pos": [0, -0.2], "scale": 1.1, "yaw": 0, "pitch": 18 } },
+    { "id": "tetra", "type": "polyhedron", "props": { "view": "v", "kind": "tetrahedron", "pos": [0, -5.2, 0], "radius": 0.95, "rotate": { "expr": "[20, 10, spin]" }, "color": "#fc6255", "edges": "#ffffff" } },
+    { "id": "cube", "type": "polyhedron", "props": { "view": "v", "kind": "cube", "pos": [0, -2.6, 0], "radius": 0.95, "rotate": { "expr": "[15, 25, spin]" }, "color": "#f0ac5f", "edges": "#ffffff" } },
+    { "id": "octa", "type": "polyhedron", "props": { "view": "v", "kind": "octahedron", "pos": [0, 0, 0], "radius": 0.95, "rotate": { "expr": "[10, 0, spin]" }, "color": "#83c167", "edges": "#ffffff" } },
+    { "id": "dodeca", "type": "polyhedron", "props": { "view": "v", "kind": "dodecahedron", "pos": [0, 2.6, 0], "radius": 0.95, "rotate": { "expr": "[25, 10, spin]" }, "color": "#58c4dd", "edges": "#ffffff" } },
+    { "id": "icosa", "type": "polyhedron", "props": { "view": "v", "kind": "icosahedron", "pos": [0, 5.2, 0], "radius": 0.95, "rotate": { "expr": "[5, 15, spin]" }, "color": "#9a72ac", "edges": "#ffffff" } },
+    { "id": "ball", "type": "sphere", "props": { "view": "v", "pos": [0, -2.6, 0], "radius": 0.85, "color": "#f0ac5f" } },
+    { "id": "l1", "type": "text", "props": { "src": "4 faces", "pos": [-5.7, -2], "size": 0.38, "color": "#b8bfcc" } },
+    { "id": "l2", "type": "text", "props": { "src": "6", "pos": [-2.85, -2], "size": 0.38, "color": "#b8bfcc" } },
+    { "id": "l3", "type": "text", "props": { "src": "8", "pos": [0, -2], "size": 0.38, "color": "#b8bfcc" } },
+    { "id": "l4", "type": "text", "props": { "src": "12", "pos": [2.85, -2], "size": 0.38, "color": "#b8bfcc" } },
+    { "id": "l5", "type": "text", "props": { "src": "20", "pos": [5.7, -2], "size": 0.38, "color": "#b8bfcc" } }
+  ],
+  "beats": [
+    {
+      "id": "appear",
+      "frames": 75,
+      "clips": [
+        { "id": "c0", "type": "create", "node": "title", "style": "fade", "frames": 30 },
+        { "id": "c1", "type": "create", "node": "v", "frames": 50 },
+        { "id": "c2", "type": "create", "node": "l1", "style": "fade", "offset": 30, "frames": 25 },
+        { "id": "c3", "type": "create", "node": "l2", "style": "fade", "offset": 33, "frames": 25 },
+        { "id": "c4", "type": "create", "node": "l3", "style": "fade", "offset": 36, "frames": 25 },
+        { "id": "c5", "type": "create", "node": "l4", "style": "fade", "offset": 39, "frames": 25 },
+        { "id": "c6", "type": "create", "node": "l5", "style": "fade", "offset": 42, "frames": 25 }
+      ]
+    },
+    {
+      "id": "turn",
+      "frames": 240,
+      "clips": [
+        { "id": "t1", "type": "tween", "target": "spin", "to": 360, "ease": "linear" }
+      ]
+    },
+    {
+      "id": "round",
+      "frames": 120,
+      "clips": [
+        { "id": "m1", "type": "morph", "from": "cube", "to": "ball", "frames": 70 },
+        { "id": "p1", "type": "indicate", "node": "icosa", "offset": 40, "frames": 60 }
+      ]
+    }
+  ],
+  "audio": []
+}

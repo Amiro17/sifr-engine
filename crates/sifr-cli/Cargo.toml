@@ -1,0 +1,27 @@
+[package]
+name = "sifr-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Command-line tools for Sifr scenes: check, inspect, render and edit."
+
+[[bin]]
+name = "sifr"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.23.1"
+clap = { version = "4.6.9", features = ["derive"] }
+resvg = "0.50"
+rmcp = { version = "3.11", features = ["server", "macros", "transport-io", "schemars"] }
+schemars = "1"
+serde = "1.0.229"
+serde_json = "1.0.154"
+sifr-core = { version = "0.1.0", path = "../sifr-core" }
+sifr-raster = { version = "0.1.0", path = "../sifr-raster" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std"] }
+
+[lints]
+workspace = true

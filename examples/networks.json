@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "ring", "type": "network", "props": {
+      "edges": "a-b, a-c, b-d, b-e, c-f, d-e, e-f",
+      "pos": [0, 0.2], "width": 7, "height": 5 } },
+    { "id": "tree", "type": "network", "props": {
+      "edges": "a-b, a-c, b-d, b-e, c-f, d-e, e-f", "layout": "tree", "root": "a",
+      "pos": [0, 0.2], "width": 7, "height": 5 } },
+    { "id": "springs", "type": "network", "props": {
+      "edges": "a-b, a-c, b-d, b-e, c-f, d-e, e-f", "layout": "force",
+      "pos": [0, 0.2], "width": 7, "height": 5 } },
+    { "id": "roads", "type": "network", "props": {
+      "edges": "a->b: 4, a->c: 2, b->d: 5, b->e: 1, c->f: 3, d->e: 2, e->f: 6", "layout": "force",
+      "pos": [0, 0.2], "width": 7, "height": 5, "size": 0.38 } }
+  ],
+  "beats": [
+    {
+      "id": "draw",
+      "frames": 90,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "ring", "style": "write", "frames": 80 }
+      ]
+    },
+    {
+      "id": "path",
+      "frames": 100,
+      "clips": [
+        { "id": "h1", "type": "indicate", "node": "ring", "part": "a", "frames": 35 },
+        { "id": "h2", "type": "indicate", "node": "ring", "part": "a_b", "offset": 20, "frames": 35 },
+        { "id": "h3", "type": "indicate", "node": "ring", "part": "b_e", "offset": 40, "frames": 35 },
+        { "id": "h4", "type": "indicate", "node": "ring", "part": "e", "offset": 60, "frames": 35 }
+      ]
+    },
+    {
+      "id": "as_tree",
+      "frames": 80,
+      "clips": [
+        { "id": "m1", "type": "morph", "from": "ring", "to": "tree", "frames": 60 }
+      ]
+    },
+    {
+      "id": "as_springs",
+      "frames": 80,
+      "clips": [
+        { "id": "m2", "type": "morph", "from": "tree", "to": "springs", "frames": 60 }
+      ]
+    },
+    {
+      "id": "weighted",
+      "frames": 100,
+      "clips": [
+        { "id": "m3", "type": "morph", "from": "springs", "to": "roads", "frames": 50 },
+        { "id": "h5", "type": "indicate", "node": "roads", "part": "a_c", "style": "box", "offset": 60, "frames": 40 }
+      ]
+    }
+  ],
+  "audio": []
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "aspect": [9, 16],
+  "params": [
+    { "id": "a", "value": -1.2 }
+  ],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "The slope of x²", "pos": [0, 6.6], "size": 0.62, "font": "sans", "bold": true } },
+    { "id": "ax", "type": "axes", "props": { "pos": [0, 1.6], "size": [7.4, 7.4], "xRange": [-2, 2], "yRange": [-1, 4], "grid": true } },
+    { "id": "f", "type": "plot", "props": { "axes": "ax", "fn": { "expr": "x^2" } } },
+    { "id": "touch", "type": "tangent", "props": { "plot": "f", "x": { "expr": "a" }, "length": 3.4 } },
+    { "id": "dot", "type": "dot", "props": { "axes": "ax", "pos": { "expr": "[a, a^2]" }, "color": "#ffd75e" } },
+    { "id": "slope", "type": "readout", "props": { "value": { "expr": "2 * a" }, "prefix": "\\text{slope} = ", "decimals": 2, "pos": [0, -3.0], "size": 0.55 } },
+    { "id": "eq", "type": "math", "props": { "src": "f'(x) = 2x", "pos": [0, -4.4], "size": 0.7 } }
+  ],
+  "beats": [
+    {
+      "id": "draw",
+      "frames": 90,
+      "caption": "A curve, and the line that just touches it.",
+      "clips": [
+        { "id": "c1", "type": "create", "node": "ax", "frames": 40 },
+        { "id": "c2", "type": "create", "node": "f", "offset": 20, "frames": 50 },
+        { "id": "c3", "type": "create", "node": "title", "style": "write", "frames": 50 }
+      ]
+    },
+    {
+      "id": "slide",
+      "frames": 150,
+      "caption": "Slide the point along: the tangent's slope is twice x.",
+      "clips": [
+        { "id": "c4", "type": "create", "node": "touch", "frames": 30 },
+        { "id": "c5", "type": "create", "node": "dot", "frames": 30 },
+        { "id": "c6", "type": "create", "node": "slope", "style": "fade", "frames": 30 },
+        { "id": "t1", "type": "tween", "target": "a", "to": 1.4, "offset": 30, "frames": 110 }
+      ]
+    },
+    {
+      "id": "rule",
+      "frames": 90,
+      "caption": "So the derivative of x squared is 2x.",
+      "clips": [
+        { "id": "c7", "type": "create", "node": "eq", "style": "write", "frames": 60 }
+      ]
+    }
+  ],
+  "audio": []
+}

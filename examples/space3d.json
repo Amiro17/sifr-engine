@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [{ "id": "s", "value": 0 }],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "Curves, points and surfaces in 3D", "pos": [0, 3.7], "size": 0.45 } },
+    { "id": "v", "type": "view3d", "props": { "pos": [-3.6, -1.1], "scale": 1.1025 } },
+    { "id": "ax", "type": "axes3d", "props": { "view": "v", "xRange": [-2, 2], "yRange": [-2, 2], "zRange": [-0.5, 3.4] } },
+    { "id": "helix", "type": "curve3d", "props": { "view": "v", "fn": { "expr": "[1.5 * cos(t), 1.5 * sin(t), t / 4]" }, "domain": [0, 12.5] } },
+    { "id": "drop", "type": "line3d", "props": { "view": "v", "from": { "expr": "[1.5 * cos(s), 1.5 * sin(s), 0]" }, "to": { "expr": "[1.5 * cos(s), 1.5 * sin(s), s / 4]" }, "color": "#888888", "width": 0.02 } },
+    { "id": "arr", "type": "arrow3d", "props": { "view": "v", "to": { "expr": "[1.5 * cos(s), 1.5 * sin(s), s / 4]" }, "color": "#fc6255" } },
+    { "id": "pt", "type": "point3d", "props": { "view": "v", "pos": { "expr": "[1.5 * cos(s), 1.5 * sin(s), s / 4]" }, "color": "#fc6255", "radius": 0.1 } },
+    { "id": "lbl", "type": "math", "props": { "src": "\\vec{r}(t)", "attach": "pt", "offset": [-0.6, 0.4], "size": 0.45, "color": "#fc6255" } },
+    { "id": "w", "type": "view3d", "props": { "pos": [4.2, -0.4], "scale": 1.8225, "pitch": 20 } },
+    { "id": "sphere", "type": "parametricSurface", "props": { "view": "w", "fn": { "expr": "[cos(u) * sin(v), sin(u) * sin(v), cos(v)]" }, "colorHigh": "#58c4dd" } },
+    { "id": "ring", "type": "point3d", "props": { "view": "w", "repeat": 16, "pos": { "expr": "[1.35 * cos(i / n * tau), 1.35 * sin(i / n * tau), 0]" }, "color": "#ffd75e" } }
+  ],
+  "beats": [
+    { "id": "draw", "frames": 90, "clips": [
+      { "id": "c1", "type": "create", "node": "title", "frames": 30 },
+      { "id": "c2", "type": "create", "node": "v", "frames": 60 },
+      { "id": "c3", "type": "create", "node": "w", "offset": 30, "frames": 60 }
+    ] },
+    { "id": "helix_on", "frames": 90, "clips": [
+      { "id": "c4", "type": "create", "node": "helix" },
+      { "id": "c5", "type": "create", "node": "ring", "lag": 0.8 }
+    ] },
+    { "id": "travel", "frames": 240, "clips": [
+      { "id": "c6", "type": "create", "node": "pt", "frames": 15 },
+      { "id": "c7", "type": "create", "node": "arr", "frames": 20 },
+      { "id": "c8", "type": "create", "node": "drop", "frames": 20 },
+      { "id": "c9", "type": "create", "node": "lbl", "offset": 10, "frames": 20 },
+      { "id": "t1", "type": "tween", "target": "s", "to": 12, "ease": "easeInOut" },
+      { "id": "t2", "type": "tween", "target": "v.yaw", "to": 95, "ease": "easeInOut" },
+      { "id": "t3", "type": "tween", "target": "w.yaw", "to": 210, "ease": "linear" }
+    ] },
+    { "id": "hold", "frames": 40, "clips": [] }
+  ],
+  "audio": []
+}

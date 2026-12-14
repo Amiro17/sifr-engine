@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [
+    { "id": "week", "value": 0 }
+  ],
+  "nodes": [
+    { "id": "visits", "type": "barChart", "props": {
+      "values": { "expr": "lerp([3, 5, 4, 7, 6], [4, 6, 8, 5, 9], week)" },
+      "labels": "\\text{Mon} & \\text{Tue} & \\text{Wed} & \\text{Thu} & \\text{Fri}",
+      "pos": [-3.6, -0.2], "width": 5.2, "height": 3.6, "yRange": [0, 10], "showValues": true, "decimals": 1, "barColor": "#58c4dd" } },
+    { "id": "ax", "type": "axes", "props": { "pos": [3.7, -0.1], "size": [5, 4.6], "xRange": [0, 10], "yRange": [1, 1000], "yScale": "log", "ticks": [2, 1], "grid": true, "xLabel": "x", "yLabel": "2^x" } },
+    { "id": "growth", "type": "plot", "props": { "axes": "ax", "fn": { "expr": "2^x" }, "color": "#fc6255" } },
+    { "id": "note", "type": "math", "props": { "src": "\\text{straight on a log scale}", "pos": [3.7, -3.2], "size": 0.4, "color": "#b8bfcc" } }
+  ],
+  "beats": [
+    {
+      "id": "bars",
+      "frames": 90,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "visits", "style": "grow", "origin": "bottom", "frames": 50 },
+        { "id": "c2", "type": "create", "node": "ax", "offset": 20, "frames": 50 }
+      ]
+    },
+    {
+      "id": "change",
+      "frames": 120,
+      "clips": [
+        { "id": "t1", "type": "tween", "target": "week", "to": 1, "frames": 70 },
+        { "id": "c3", "type": "create", "node": "growth", "offset": 10, "frames": 80 },
+        { "id": "h1", "type": "indicate", "node": "visits", "part": "bar5", "offset": 75, "frames": 45 }
+      ]
+    },
+    {
+      "id": "explain",
+      "frames": 70,
+      "clips": [
+        { "id": "c4", "type": "create", "node": "note", "style": "fade", "frames": 30 }
+      ]
+    }
+  ],
+  "audio": []
+}

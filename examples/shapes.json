@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "Shapes turn into shapes", "pos": [0, 3.4], "size": 0.55 } },
+    { "id": "c", "type": "circle", "props": { "pos": [-4.5, 0.6], "radius": 1.3, "fill": "#fc625533" } },
+    { "id": "sq", "type": "rect", "props": { "pos": [-4.5, 0.6], "size": [2.3, 2.3], "color": "#58c4dd", "fill": "#58c4dd33" } },
+    { "id": "hex", "type": "regularPolygon", "props": { "pos": [0, 0.6], "radius": 1.3, "fill": "#83c16733" } },
+    { "id": "tri", "type": "polygon", "props": { "pos": [4.5, 0.6], "points": [0, 1.4, -1.25, -0.8, 1.25, -0.8], "color": "#ffd75e", "fill": "#ffd75e33" } },
+    { "id": "eqc", "type": "math", "props": { "src": "A = \\pi r^2", "attach": "c", "offset": [0, -2.8] } },
+    { "id": "eqs", "type": "math", "props": { "src": "A = s^2", "attach": "sq", "offset": [0, -2.8] } },
+    { "id": "eqh", "type": "math", "props": { "src": "n = 6", "attach": "hex", "offset": [0, -2.8] } },
+    { "id": "lt", "type": "text", "props": { "src": "three corners", "attach": "tri", "offset": [0, -2.8], "size": 0.45 } },
+    { "id": "br", "type": "brace", "props": { "from": [-5.65, -0.75], "to": [-3.35, -0.75], "color": "#58c4dd" } },
+    { "id": "s", "type": "math", "props": { "src": "s", "attach": "br", "offset": [0, -0.55], "color": "#58c4dd" } },
+    { "id": "arw", "type": "arrow", "props": { "from": [1.7, 0.6], "to": [2.9, 0.6] } }
+  ],
+  "beats": [
+    { "id": "draw", "frames": 60, "clips": [
+      { "id": "k1", "type": "create", "node": "c" },
+      { "id": "k2", "type": "create", "node": "hex", "offset": 10, "frames": 50 },
+      { "id": "k3", "type": "create", "node": "tri", "offset": 20, "frames": 40 }
+    ] },
+    { "id": "name", "frames": 40, "clips": [
+      { "id": "k4", "type": "create", "node": "eqc" },
+      { "id": "k5", "type": "create", "node": "eqh" },
+      { "id": "k6", "type": "create", "node": "lt" }
+    ] },
+    { "id": "square", "frames": 70, "clips": [
+      { "id": "m1", "type": "morph", "from": "c", "to": "sq" },
+      { "id": "m2", "type": "morph", "from": "eqc", "to": "eqs" }
+    ] },
+    { "id": "side", "frames": 50, "clips": [
+      { "id": "k7", "type": "create", "node": "br" },
+      { "id": "k8", "type": "create", "node": "s", "offset": 20, "frames": 30 },
+      { "id": "t1", "type": "tween", "target": "hex.rotate", "to": 30, "ease": "overshoot" }
+    ] },
+    { "id": "point", "frames": 50, "clips": [
+      { "id": "k9", "type": "create", "node": "arw", "frames": 30 },
+      { "id": "i1", "type": "indicate", "node": "tri", "offset": 20, "frames": 30, "wiggle": 8 }
+    ] },
+    { "id": "hold", "frames": 40, "clips": [
+      { "id": "i2", "type": "indicate", "node": "eqs", "frames": 30 }
+    ] }
+  ],
+  "audio": []
+}

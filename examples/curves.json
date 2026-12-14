@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "fps": 30,
+  "params": [
+    { "id": "a", "value": 1 },
+    { "id": "b", "value": 3 },
+    { "id": "th", "value": 0.5 }
+  ],
+  "nodes": [
+    { "id": "ax", "type": "axes", "props": { "pos": [-3.7, 0.1], "size": [6, 5.4], "xRange": [-0.5, 3.5], "yRange": [-0.5, 4.5], "labels": false } },
+    { "id": "f", "type": "plot", "props": { "axes": "ax", "fn": { "expr": "0.35 * x^2 + 0.3" }, "domain": [-0.3, 3.4] } },
+    { "id": "dropP", "type": "line", "props": { "axes": "ax", "from": { "expr": "[a, 0]" }, "to": { "expr": "[a, f.fn(a)]" }, "dash": "dotted", "color": "#888888" } },
+    { "id": "dropQ", "type": "line", "props": { "axes": "ax", "from": { "expr": "[b, 0]" }, "to": { "expr": "[b, f.fn(b)]" }, "dash": "dotted", "color": "#888888" } },
+    { "id": "sec", "type": "line", "props": { "axes": "ax", "from": { "expr": "[a, f.fn(a)] - 1.2 * normalize([b - a, f.fn(b) - f.fn(a)])" }, "to": { "expr": "[a, f.fn(a)] + 3.8 * normalize([b - a, f.fn(b) - f.fn(a)])" }, "color": "#ffd75e" } },
+    { "id": "P", "type": "dot", "props": { "axes": "ax", "pos": { "expr": "[a, f.fn(a)]" } } },
+    { "id": "Q", "type": "dot", "props": { "axes": "ax", "pos": { "expr": "[b, f.fn(b)]" }, "color": "#fc6255" } },
+    { "id": "lP", "type": "math", "props": { "src": "P", "attach": "P", "offset": [-0.35, 0.3], "size": 0.45 } },
+    { "id": "lQ", "type": "math", "props": { "src": "Q", "attach": "Q", "offset": [0.35, -0.2], "size": 0.45, "color": "#fc6255" } },
+    { "id": "h", "type": "brace", "props": { "axes": "ax", "from": { "expr": "[a, -0.15]" }, "to": { "expr": "[b, -0.15]" }, "depth": 0.18 } },
+    { "id": "lh", "type": "math", "props": { "src": "h", "attach": "h", "offset": [0, -0.45], "size": 0.45 } },
+    { "id": "slope", "type": "readout", "props": { "value": { "expr": "(f.fn(b) - f.fn(a)) / (b - a)" }, "decimals": 2, "prefix": "\\text{slope} = ", "pos": [-3.7, 3.55], "size": 0.5 } },
+    { "id": "ax2", "type": "axes", "props": { "pos": [3.9, 0.1], "size": [5, 5], "xRange": [-2.5, 2.5], "yRange": [-2.5, 2.5], "labels": false } },
+    { "id": "circle", "type": "implicit", "props": { "axes": "ax2", "fn": { "expr": "x^2 + y^2 - 4" }, "color": "#58c4dd" } },
+    { "id": "swept", "type": "curve", "props": { "axes": "ax2", "fn": { "expr": "[2 * cos(t), 2 * sin(t)]" }, "domain": { "expr": "[0, th]" }, "color": "#ffd75e", "width": 0.1 } },
+    { "id": "radius", "type": "line", "props": { "axes": "ax2", "from": [0, 0], "to": { "expr": "[2 * cos(th), 2 * sin(th)]" } } },
+    { "id": "proj", "type": "line", "props": { "axes": "ax2", "from": { "expr": "[2 * cos(th), 2 * sin(th)]" }, "to": { "expr": "[2 * cos(th), 0]" }, "dash": "dashed", "color": "#83c167" } },
+    { "id": "ang", "type": "angle", "props": { "axes": "ax2", "pos": [0, 0], "from": [1, 0], "to": { "expr": "[cos(th), sin(th)]" }, "radius": 0.55, "color": "#ffd75e" } },
+    { "id": "lth", "type": "math", "props": { "src": "\\theta", "attach": "ang", "offset": { "expr": "[0.9 * cos(th / 2), 0.9 * sin(th / 2)]" }, "size": 0.45, "color": "#ffd75e" } }
+  ],
+  "beats": [
+    { "id": "draw", "frames": 45, "clips": [
+      { "id": "c1", "type": "create", "node": "ax", "frames": 30 },
+      { "id": "c2", "type": "create", "node": "f", "offset": 15, "frames": 30 },
+      { "id": "c3", "type": "create", "node": "ax2", "frames": 30 },
+      { "id": "c4", "type": "create", "node": "circle", "offset": 15, "frames": 30 }
+    ] },
+    { "id": "points", "frames": 45, "clips": [
+      { "id": "c5", "type": "create", "node": "P", "frames": 15 },
+      { "id": "c6", "type": "create", "node": "Q", "frames": 15 },
+      { "id": "c7", "type": "create", "node": "lP", "offset": 10, "frames": 15 },
+      { "id": "c8", "type": "create", "node": "lQ", "offset": 10, "frames": 15 },
+      { "id": "c9", "type": "create", "node": "dropP", "offset": 10, "frames": 20 },
+      { "id": "c10", "type": "create", "node": "dropQ", "offset": 10, "frames": 20 },
+      { "id": "c11", "type": "create", "node": "sec", "offset": 15, "frames": 30 },
+      { "id": "c12", "type": "create", "node": "h", "offset": 20, "frames": 20 },
+      { "id": "c13", "type": "create", "node": "lh", "offset": 25, "frames": 15 },
+      { "id": "c14", "type": "create", "node": "slope", "style": "fade", "shift": [0, -0.3], "offset": 25, "frames": 20 }
+    ] },
+    { "id": "close", "frames": 120, "clips": [
+      { "id": "t1", "type": "tween", "target": "b", "to": 1.15, "ease": "easeInOut" }
+    ] },
+    { "id": "angle", "frames": 50, "clips": [
+      { "id": "c15", "type": "create", "node": "radius", "frames": 20 },
+      { "id": "c16", "type": "create", "node": "ang", "offset": 10, "frames": 20 },
+      { "id": "c17", "type": "create", "node": "lth", "offset": 20, "frames": 15 },
+      { "id": "c18", "type": "create", "node": "proj", "offset": 20, "frames": 20 },
+      { "id": "c19", "type": "create", "node": "swept", "offset": 20, "frames": 25 }
+    ] },
+    { "id": "turn", "frames": 90, "clips": [
+      { "id": "t2", "type": "tween", "target": "th", "to": 2.2, "ease": "easeInOut" }
+    ] },
+    { "id": "hold", "frames": 30, "clips": [] }
+  ],
+  "audio": []
+}

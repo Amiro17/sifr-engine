@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "fps": 30,
+  "params": [],
+  "nodes": [
+    { "id": "title", "type": "math", "props": { "src": "\\text{Expanding } (a + b)^2", "pos": [0, 3.3], "size": 0.55 } },
+    { "id": "eq", "type": "math", "props": { "src": "\\part{l}{(a+b)^2} = \\part{s1}{a^2} + \\part{m}{2ab} + \\part{s2}{b^2}", "pos": [0, 1.4], "size": 0.8 } },
+    { "id": "eq2", "type": "math", "props": { "src": "\\part{l}{(a+b)^2} = \\underbrace{a^2 + 2ab + b^2}_{\\text{three terms}}", "pos": [0, 1.4], "size": 0.8 } },
+    { "id": "hl", "type": "box", "props": { "target": "eq", "part": "l" } },
+    { "id": "hm", "type": "box", "props": { "target": "eq", "part": "m", "color": "#83c167", "radius": 0.08 } },
+    { "id": "sq", "type": "group", "props": { "pos": [0, -2.0] } },
+    { "id": "pa", "type": "rect", "props": { "group": "sq", "pos": [-0.4, 0.4], "size": [1.4, 1.4], "color": "#58c4dd", "fill": "#58c4dd33" } },
+    { "id": "pb", "type": "rect", "props": { "group": "sq", "pos": [0.7, 0.4], "size": [0.8, 1.4], "color": "#83c167", "fill": "#83c16733" } },
+    { "id": "pc", "type": "rect", "props": { "group": "sq", "pos": [-0.4, -0.7], "size": [1.4, 0.8], "color": "#83c167", "fill": "#83c16733" } },
+    { "id": "pd", "type": "rect", "props": { "group": "sq", "pos": [0.7, -0.7], "size": [0.8, 0.8], "color": "#fc6255", "fill": "#fc625533" } },
+    { "id": "la", "type": "math", "props": { "group": "sq", "src": "a^2", "pos": [-0.4, 0.4], "size": 0.5 } },
+    { "id": "lb", "type": "math", "props": { "group": "sq", "src": "ab", "pos": [0.7, 0.4], "size": 0.42 } },
+    { "id": "lc", "type": "math", "props": { "group": "sq", "src": "ab", "pos": [-0.4, -0.7], "size": 0.42 } },
+    { "id": "ld", "type": "math", "props": { "group": "sq", "src": "b^2", "pos": [0.7, -0.7], "size": 0.42 } }
+  ],
+  "beats": [
+    { "id": "write", "frames": 75, "clips": [
+      { "id": "c1", "type": "create", "node": "title", "style": "fade", "shift": [0, -0.3], "frames": 25 },
+      { "id": "c2", "type": "create", "node": "eq", "style": "write", "offset": 15, "frames": 60 }
+    ] },
+    { "id": "whole", "frames": 45, "clips": [
+      { "id": "c3", "type": "create", "node": "hl", "frames": 30 }
+    ] },
+    { "id": "picture", "frames": 60, "clips": [
+      { "id": "c4", "type": "create", "node": "sq", "style": "grow", "lag": 0.25 }
+    ] },
+    { "id": "middle", "frames": 75, "clips": [
+      { "id": "m1", "type": "morph", "from": "hl", "to": "hm", "frames": 35 },
+      { "id": "i1", "type": "indicate", "node": "pb", "style": "trace", "color": "#83c167", "offset": 35, "frames": 40 },
+      { "id": "i2", "type": "indicate", "node": "pc", "style": "trace", "color": "#83c167", "offset": 35, "frames": 40 }
+    ] },
+    { "id": "sum", "frames": 70, "clips": [
+      { "id": "x1", "type": "exit", "node": "hm", "frames": 20 },
+      { "id": "m2", "type": "morph", "from": "eq", "to": "eq2", "offset": 20, "frames": 45 }
+    ] },
+    { "id": "focus", "frames": 60, "clips": [
+      { "id": "i3", "type": "indicate", "node": "eq2", "style": "spotlight" }
+    ] },
+    { "id": "hold", "frames": 20, "clips": [] }
+  ],
+  "audio": []
+}

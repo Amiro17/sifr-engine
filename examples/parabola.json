@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [
+    { "id": "a", "value": -2 }
+  ],
+  "nodes": [
+    {
+      "id": "axes",
+      "type": "axes",
+      "props": { "pos": [-3, 0], "size": [7, 7], "xRange": [-3, 3], "yRange": [-1, 9] }
+    },
+    {
+      "id": "parabola",
+      "type": "plot",
+      "props": { "axes": "axes", "fn": { "expr": "x^2" } }
+    },
+    {
+      "id": "dot",
+      "type": "dot",
+      "props": { "axes": "axes", "pos": { "expr": "[a, a^2]" } }
+    },
+    {
+      "id": "eq1",
+      "type": "math",
+      "props": { "src": "f(x) = x^2", "pos": [4.5, 2] }
+    },
+    {
+      "id": "eq2",
+      "type": "math",
+      "props": { "src": "f'(x) = 2x", "pos": [4.5, 2] }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "frames": 60,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "parabola" }
+      ]
+    },
+    {
+      "id": "b2",
+      "frames": 120,
+      "clips": [
+        { "id": "c2", "type": "tween", "target": "a", "to": 2, "ease": "smooth" }
+      ]
+    },
+    {
+      "id": "b3",
+      "frames": 90,
+      "clips": [
+        { "id": "c3", "type": "morph", "from": "eq1", "to": "eq2", "match": "auto" }
+      ]
+    }
+  ],
+  "audio": []
+}

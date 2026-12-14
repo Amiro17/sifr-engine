@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "Pictures from files", "pos": [0, 3.3], "size": 0.6 } },
+    { "id": "bulb", "type": "svg", "props": { "src": "files/bulb.svg", "pos": [-3, 0], "width": 3 } },
+    { "id": "bulb_label", "type": "text", "props": { "src": "an SVG file, as paths", "attach": "bulb", "offset": [0, -2.3], "size": 0.4, "color": "#b8bfcc" } },
+    { "id": "tinted", "type": "svg", "props": { "src": "files/bulb.svg", "pos": [3, 0], "width": 3, "color": "#58c4dd" } },
+    { "id": "tinted_label", "type": "text", "props": { "src": "recoloured with color", "attach": "tinted", "offset": [0, -2.3], "size": 0.4, "color": "#b8bfcc" } },
+    { "id": "png", "type": "image", "props": { "src": "files/hills.png", "pos": [-3.2, 0.2], "width": 5 } },
+    { "id": "png_label", "type": "text", "props": { "src": "a PNG file", "attach": "png", "offset": [0, -1.9], "size": 0.4, "color": "#b8bfcc" } },
+    { "id": "jpg", "type": "image", "props": { "src": "files/hills.jpg", "pos": [3.2, 0.2], "width": 5, "rotate": 4 } },
+    { "id": "jpg_label", "type": "text", "props": { "src": "a JPEG file, turned", "attach": "jpg", "offset": [0, -1.9], "size": 0.4, "color": "#b8bfcc" } }
+  ],
+  "beats": [
+    {
+      "id": "show",
+      "frames": 90,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "title", "style": "fade", "frames": 30 },
+        { "id": "c2", "type": "create", "node": "bulb", "style": "grow", "origin": "bottom", "offset": 10, "frames": 45 },
+        { "id": "c3", "type": "create", "node": "bulb_label", "style": "fade", "offset": 40, "frames": 30 }
+      ]
+    },
+    {
+      "id": "tint",
+      "frames": 90,
+      "clips": [
+        { "id": "c4", "type": "create", "node": "tinted", "style": "fade", "shift": [0, -0.4], "frames": 40 },
+        { "id": "c5", "type": "create", "node": "tinted_label", "style": "fade", "offset": 30, "frames": 30 },
+        { "id": "p1", "type": "indicate", "node": "bulb", "offset": 50, "frames": 40 }
+      ]
+    },
+    {
+      "id": "swap",
+      "frames": 40,
+      "clips": [
+        { "id": "x1", "type": "exit", "node": "bulb", "style": "fade" },
+        { "id": "x2", "type": "exit", "node": "bulb_label", "style": "fade" },
+        { "id": "x3", "type": "exit", "node": "tinted", "style": "fade" },
+        { "id": "x4", "type": "exit", "node": "tinted_label", "style": "fade" }
+      ]
+    },
+    {
+      "id": "photos",
+      "frames": 90,
+      "clips": [
+        { "id": "c6", "type": "create", "node": "png", "style": "fade", "frames": 40 },
+        { "id": "c7", "type": "create", "node": "png_label", "style": "fade", "offset": 25, "frames": 30 },
+        { "id": "c8", "type": "create", "node": "jpg", "style": "fade", "shift": [0.6, 0], "offset": 20, "frames": 40 },
+        { "id": "c9", "type": "create", "node": "jpg_label", "style": "fade", "offset": 45, "frames": 30 }
+      ]
+    },
+    { "id": "hold", "frames": 30, "clips": [] }
+  ],
+  "audio": []
+}

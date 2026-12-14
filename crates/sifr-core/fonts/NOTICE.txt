@@ -1,0 +1,85 @@
+Bundled font: Latin Modern Math, version 1.959 (5 IX 2014)
+Copyright 2012--2014 for the Latin Modern math extensions by B. Jackowski,
+P. Strzelczyk and P. Pianowski (on behalf of TeX Users Groups).
+
+Licence: the GUST Font License (GUST-FONT-LICENSE.txt in this directory),
+an instance of the LaTeX Project Public License (LPPL) 1.3c or later.
+
+What is here, and what is not
+-----------------------------
+This directory holds part of the Latin Modern Math Work, as listed in
+MANIFEST-Latin-Modern-Math.txt:
+
+  - latinmodern-math.otf             unmodified
+  - MANIFEST-Latin-Modern-Math.txt   unmodified
+  - README-Latin-Modern-Math.txt     unmodified
+  - GUST-FONT-LICENSE.txt            unmodified
+
+The Work's test and presentation documents (math-test*.tex,
+test-*-latinmodern_math.*, presentation-lmodern_math.pdf and
+test-word-tg_latinmodern_math.*) and INSTALL.txt are omitted. Under the
+LPPL, distributing part of the Work makes this a Derived Work. No file was
+changed. The font is compiled into the sifr-core library (and its
+WebAssembly build) unmodified, to draw formulas.
+
+The complete, unmodified Work is available from CTAN:
+  https://ctan.org/pkg/lm-math
+and from the GUST e-foundry:
+  https://www.gust.org.pl/projects/e-foundry/lm-math
+
+The authors of Latin Modern Math do not provide support for Sifr.
+
+
+Bundled font: DejaVu Sans Mono, version 2.35
+Fonts are (c) Bitstream; DejaVu changes are in the public domain; glyphs
+imported from Arev fonts are (c) Tavmjong Bah.
+
+Licence: the Bitstream Vera / Arev font licence, reproduced in full in
+LICENSE-DejaVu.txt in this directory (unmodified).
+
+  - DejaVuSansMono.ttf    unmodified
+  - LICENSE-DejaVu.txt    unmodified (named LICENSE_DEJAVU upstream)
+
+Sifr sets code (`code` nodes) and `mono` text in it. The font is not
+modified and is not sold by itself.
+
+
+Bundled fonts: Latin Modern Roman 10, bold, italic and bold italic, from
+the Latin Modern collection version 2.004 (as in TeX Live 2025)
+Copyright 2003, 2009 B. Jackowski and J. M. Nowacki (on behalf of TeX
+users groups), as the fonts state; the package documentation states
+2003--2021.
+
+Licence: the GUST Font License (GUST-FONT-LICENSE.txt in this directory).
+
+  - lmroman10-bold.otf            unmodified
+  - lmroman10-italic.otf          unmodified
+  - lmroman10-bolditalic.otf      unmodified
+  - MANIFEST-Latin-Modern.txt     unmodified (MANIFEST-Latin-Modern.TXT)
+  - README-Latin-Modern.txt       unmodified (README-Latin-Modern.TXT)
+
+The other files of the Latin Modern Work are omitted, which makes this a
+Derived Work under the LPPL; no file was changed. Sifr sets bold and
+italic serif text in them. The complete Work is available from CTAN:
+  https://ctan.org/pkg/lm
+
+
+Bundled fonts: DejaVu Sans (regular, bold, oblique, bold oblique) and
+DejaVu Sans Mono (bold, oblique, bold oblique), version 2.35
+Fonts are (c) Bitstream; DejaVu changes are in the public domain; glyphs
+imported from Arev fonts are (c) Tavmjong Bah.
+
+Licence: the Bitstream Vera / Arev font licence (LICENSE-DejaVu.txt).
+
+  - DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVuSans-Oblique.ttf,
+    DejaVuSans-BoldOblique.ttf, DejaVuSansMono-Bold.ttf,
+    DejaVuSansMono-Oblique.ttf, DejaVuSansMono-BoldOblique.ttf
+
+These are modified: cut down with fontTools (tools/subset-fonts.py) to
+the characters Sifr lays out (Latin, Greek, Cyrillic, Hebrew, Arabic,
+punctuation and common symbols), with hinting removed. Glyph outlines and
+layout tables are kept as they were. As the licence asks of modified
+fonts, their names contain neither "Bitstream", "Vera" nor "Arev"; they
+keep the DejaVu names, which the licence does not restrict. Sifr sets
+`sans` and `mono` text in them, and any text whose own face lacks a
+character. They are not sold by themselves.

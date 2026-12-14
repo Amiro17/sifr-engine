@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "g", "type": "group", "props": { "matrix": [1, 1, 0, 1], "bend": 0 } },
+    { "id": "grid", "type": "plane", "props": { "group": "g" } },
+    { "id": "ihat", "type": "vector", "props": { "group": "g", "to": [1, 0], "color": "#83c167" } },
+    { "id": "jhat", "type": "vector", "props": { "group": "g", "to": [0, 1], "color": "#fc6255" } },
+    { "id": "il", "type": "math", "props": { "group": "g", "src": "\\hat{\\imath}", "pos": [0.6, -0.4], "color": "#83c167" } },
+    { "id": "jl", "type": "math", "props": { "group": "g", "src": "\\hat{\\jmath}", "pos": [-0.4, 0.6], "color": "#fc6255" } },
+    { "id": "panel", "type": "rect", "props": { "pos": [-5.3, 2.9], "size": [3.6, 1.9], "radius": 0.15, "fill": "#14161ae6", "color": "transparent" } },
+    { "id": "shear", "type": "math", "props": { "src": "S = \\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}", "pos": [-5.3, 2.9] } },
+    { "id": "stretch", "type": "math", "props": { "src": "M = \\begin{bmatrix} 3 & 1 \\\\ 1 & 2 \\end{bmatrix}", "pos": [-5.3, 2.9] } },
+    { "id": "h", "type": "group", "props": { "warp": { "expr": "cmul([x, y], [x, y]) / 2" }, "bend": 0 } },
+    { "id": "grid2", "type": "plane", "props": { "group": "h", "xRange": [-2.5, 2.5], "yRange": [-2.5, 2.5], "step": [0.5, 0.5], "faint": 0 } },
+    { "id": "z", "type": "dot", "props": { "group": "h", "pos": [1, 1], "color": "#ffd75e" } },
+    { "id": "zl", "type": "math", "props": { "src": "z", "attach": "z", "offset": [0.3, 0.3], "color": "#ffd75e" } },
+    { "id": "panel2", "type": "rect", "props": { "pos": [-5.3, 3.1], "size": [3.6, 1.2], "radius": 0.15, "fill": "#14161ae6", "color": "transparent" } },
+    { "id": "fz", "type": "math", "props": { "src": "f(z) = \\tfrac{1}{2} z^2", "pos": [-5.3, 3.1] } }
+  ],
+  "beats": [
+    {
+      "id": "plane",
+      "frames": 90,
+      "clips": [
+        { "id": "c1", "type": "create", "node": "grid", "frames": 60 },
+        { "id": "c2", "type": "create", "node": "ihat", "offset": 40, "frames": 30 },
+        { "id": "c3", "type": "create", "node": "jhat", "offset": 50, "frames": 30 },
+        { "id": "c4", "type": "create", "node": "il", "style": "fade", "offset": 60, "frames": 20 },
+        { "id": "c5", "type": "create", "node": "jl", "style": "fade", "offset": 65, "frames": 20 },
+        { "id": "c6", "type": "create", "node": "panel", "style": "fade", "offset": 50, "frames": 20 },
+        { "id": "c7", "type": "create", "node": "shear", "style": "write", "offset": 55, "frames": 35 }
+      ]
+    },
+    {
+      "id": "shearing",
+      "frames": 120,
+      "clips": [
+        { "id": "t1", "type": "tween", "target": "g.bend", "to": 1, "ease": "smooth" }
+      ]
+    },
+    {
+      "id": "stretching",
+      "frames": 120,
+      "clips": [
+        { "id": "t2", "type": "tween", "target": "g.matrix", "to": [3, 1, 1, 2], "ease": "smooth" },
+        { "id": "m1", "type": "morph", "from": "shear", "to": "stretch", "frames": 60 }
+      ]
+    },
+    {
+      "id": "away",
+      "frames": 45,
+      "clips": [
+        { "id": "x1", "type": "exit", "node": "g", "style": "fade" },
+        { "id": "x2", "type": "exit", "node": "stretch", "style": "fade" },
+        { "id": "x3", "type": "exit", "node": "panel", "style": "fade" }
+      ]
+    },
+    {
+      "id": "complex",
+      "frames": 75,
+      "clips": [
+        { "id": "c8", "type": "create", "node": "grid2", "frames": 50 },
+        { "id": "c9", "type": "create", "node": "z", "offset": 40, "frames": 20 },
+        { "id": "c10", "type": "create", "node": "zl", "style": "fade", "offset": 45, "frames": 20 },
+        { "id": "c11", "type": "create", "node": "panel2", "style": "fade", "offset": 30, "frames": 20 },
+        { "id": "c12", "type": "create", "node": "fz", "style": "write", "offset": 35, "frames": 35 }
+      ]
+    },
+    {
+      "id": "squaring",
+      "frames": 150,
+      "clips": [
+        { "id": "t3", "type": "tween", "target": "h.bend", "to": 1, "ease": "smooth" }
+      ]
+    },
+    { "id": "hold", "frames": 60, "clips": [] }
+  ],
+  "audio": []
+}

@@ -1,0 +1,255 @@
+{
+  "categories": [
+    { "id": "text", "title": "Text and formulas" },
+    { "id": "shapes", "title": "Shapes" },
+    { "id": "lines", "title": "Lines, arrows and marks" },
+    { "id": "graphs", "title": "Graphs and functions" },
+    { "id": "charts", "title": "Charts, tables and diagrams" },
+    { "id": "motion", "title": "Motion and fields" },
+    { "id": "3d", "title": "3D" },
+    { "id": "media", "title": "Pictures and effects" },
+    { "id": "structure", "title": "Groups and camera" }
+  ],
+  "types": [
+    { "type": "text", "category": "text", "title": "Text",
+      "nodes": [{ "id": "it", "type": "text", "props": { "src": "Hello", "size": 0.9 } }] },
+    { "type": "math", "category": "text", "title": "Formula",
+      "nodes": [{ "id": "it", "type": "math", "props": { "src": "e^{i\\pi} + 1 = 0", "size": 0.9 } }] },
+    { "type": "list", "category": "text", "title": "List",
+      "nodes": [{ "id": "it", "type": "list", "props": { "items": "First idea\nSecond idea\nThird idea" } }] },
+    { "type": "code", "category": "text", "title": "Code",
+      "nodes": [{ "id": "it", "type": "code", "props": { "src": "def square(x):\n    return x * x", "language": "python" } }] },
+    { "type": "readout", "category": "text", "title": "Live number",
+      "nodes": [{ "id": "it", "type": "readout", "props": { "value": 3.14, "prefix": "x = ", "size": 0.9, "color": "#ffd75e" } }] },
+
+    { "type": "dot", "category": "shapes", "title": "Dot",
+      "nodes": [{ "id": "it", "type": "dot", "props": { "radius": 0.3 } }] },
+    { "type": "circle", "category": "shapes", "title": "Circle",
+      "nodes": [{ "id": "it", "type": "circle", "props": { "fill": "#fc625533", "width": 0.06 } }] },
+    { "type": "ellipse", "category": "shapes", "title": "Ellipse",
+      "nodes": [{ "id": "it", "type": "ellipse", "props": { "size": [3.0, 1.6], "fill": "#9a72ac33", "width": 0.06 } }] },
+    { "type": "rect", "category": "shapes", "title": "Rectangle",
+      "nodes": [{ "id": "it", "type": "rect", "props": { "size": [3.0, 1.8], "radius": 0.2, "color": "#58c4dd", "fill": "#58c4dd33", "width": 0.06 } }] },
+    { "type": "polygon", "category": "shapes", "title": "Polygon",
+      "nodes": [{ "id": "it", "type": "polygon", "props": { "points": [-1.2, -0.8, 1.4, -0.9, 0.9, 0.6, -0.3, 1.0], "fill": "#58c4dd33", "width": 0.06 } }] },
+    { "type": "regularPolygon", "category": "shapes", "title": "Regular polygon",
+      "nodes": [{ "id": "it", "type": "regularPolygon", "props": { "fill": "#83c16733", "width": 0.06 } }] },
+    { "type": "star", "category": "shapes", "title": "Star",
+      "nodes": [{ "id": "it", "type": "star", "props": { "fill": "#ffd75e33", "width": 0.06 } }] },
+    { "type": "ring", "category": "shapes", "title": "Ring",
+      "nodes": [{ "id": "it", "type": "ring", "props": { "fill": "#58c4dd55", "width": 0.05 } }] },
+    { "type": "sector", "category": "shapes", "title": "Pie slice",
+      "nodes": [{ "id": "it", "type": "sector", "props": { "start": 20.0, "sweep": 110.0, "fill": "#fc625555", "width": 0.05 } }] },
+    { "type": "arc", "category": "shapes", "title": "Arc",
+      "nodes": [{ "id": "it", "type": "arc", "props": { "start": 30.0, "sweep": 240.0, "color": "#ffd75e", "width": 0.08 } }] },
+    { "type": "boolean", "category": "shapes", "title": "Overlap of shapes",
+      "nodes": [
+        { "id": "a", "type": "circle", "props": { "pos": [-0.6, 0.0], "color": "#58c4dd" } },
+        { "id": "b", "type": "circle", "props": { "pos": [0.6, 0.0], "color": "#fc6255" } },
+        { "id": "it", "type": "boolean", "props": { "a": "a", "b": "b", "fill": "#ffd75e88" } }
+      ] },
+
+    { "type": "line", "category": "lines", "title": "Line",
+      "nodes": [{ "id": "it", "type": "line", "props": { "from": [-1.5, -0.8], "to": [1.5, 0.8], "width": 0.06 } }] },
+    { "type": "arrow", "category": "lines", "title": "Arrow",
+      "nodes": [{ "id": "it", "type": "arrow", "props": { "from": [-1.5, -0.6], "to": [1.5, 0.6], "arc": -40.0, "color": "#58c4dd", "width": 0.07, "tip": 0.35 } }] },
+    { "type": "vector", "category": "lines", "title": "Vector",
+      "nodes": [{ "id": "it", "type": "vector", "props": { "from": [-1.0, -0.6], "to": [1.2, 0.8], "width": 0.07, "tip": 0.35 } }] },
+    { "type": "brace", "category": "lines", "title": "Brace",
+      "nodes": [
+        { "id": "seg", "type": "line", "props": { "from": [-1.5, 0.3], "to": [1.5, 0.3], "color": "#58c4dd", "width": 0.06 } },
+        { "id": "it", "type": "brace", "props": { "from": [-1.5, 0.1], "to": [1.5, 0.1], "depth": 0.35, "width": 0.05 } }
+      ] },
+    { "type": "angle", "category": "lines", "title": "Angle mark",
+      "nodes": [
+        { "id": "arm1", "type": "line", "props": { "from": [-1.0, -0.6], "to": [1.6, -0.6], "width": 0.06 } },
+        { "id": "arm2", "type": "line", "props": { "from": [-1.0, -0.6], "to": [0.4, 1.0], "width": 0.06 } },
+        { "id": "it", "type": "angle", "props": { "pos": [-1.0, -0.6], "from": [0.0, -0.6], "to": [-0.3, 0.2], "radius": 0.7, "color": "#ffd75e", "fill": "#ffd75e44", "width": 0.05 } }
+      ] },
+    { "type": "box", "category": "lines", "title": "Box around",
+      "nodes": [
+        { "id": "eq", "type": "math", "props": { "src": "a^2 + b^2", "size": 0.8 } },
+        { "id": "it", "type": "box", "props": { "target": "eq", "padding": 0.2, "radius": 0.12, "width": 0.05 } }
+      ] },
+
+    { "type": "axes", "category": "graphs", "title": "Axes",
+      "nodes": [{ "id": "it", "type": "axes", "props": { "size": [4.0, 3.0], "xRange": [-2.0, 2.0], "yRange": [-1.5, 1.5], "labels": false, "tips": true } }] },
+    { "type": "numberLine", "category": "graphs", "title": "Number line",
+      "nodes": [{ "id": "it", "type": "numberLine", "props": { "length": 5.0, "range": [-2.0, 2.0], "labelSize": 0.35 } }] },
+    { "type": "plane", "category": "graphs", "title": "Coordinate grid",
+      "nodes": [{ "id": "it", "type": "plane", "props": {} }],
+      "figure": { "props": { "it": { "xRange": [-3.0, 3.0], "yRange": [-1.75, 1.75], "step": [0.5, 0.5] } } } },
+    { "type": "plot", "category": "graphs", "title": "Graph of a function",
+      "nodes": [
+        { "id": "ax", "type": "axes", "props": { "size": [6.0, 3.0], "xRange": [-3.5, 3.5], "yRange": [-1.5, 1.5], "labels": false } },
+        { "id": "it", "type": "plot", "props": { "axes": "ax", "fn": { "expr": "sin(2*x)" }, "color": "#fc6255" } }
+      ] },
+    { "type": "curve", "category": "graphs", "title": "Parametric curve",
+      "nodes": [{ "id": "it", "type": "curve", "props": { "fn": { "expr": "[1.6*sin(3*t), 1.1*sin(2*t)]" }, "color": "#9a72ac" } }] },
+    { "type": "polar", "category": "graphs", "title": "Polar curve",
+      "nodes": [{ "id": "it", "type": "polar", "props": { "fn": { "expr": "1.3*cos(3*theta)" }, "color": "#83c167" } }] },
+    { "type": "implicit", "category": "graphs", "title": "Implicit curve",
+      "nodes": [
+        { "id": "ax", "type": "axes", "props": { "size": [4.0, 3.0], "xRange": [-2.0, 2.0], "yRange": [-1.5, 1.5], "labels": false } },
+        { "id": "it", "type": "implicit", "props": { "axes": "ax", "fn": { "expr": "x^4 - x^2 + y^2 - 0.05" }, "color": "#fc6255" } }
+      ] },
+    { "type": "tangent", "category": "graphs", "title": "Tangent line",
+      "nodes": [
+        { "id": "ax", "type": "axes", "props": { "size": [4.0, 3.0], "xRange": [-2.0, 2.0], "yRange": [-0.5, 3.0], "labels": false } },
+        { "id": "f", "type": "plot", "props": { "axes": "ax", "fn": { "expr": "x^2/1.5" } } },
+        { "id": "it", "type": "tangent", "props": { "plot": "f", "x": 1.0, "length": 2.8, "width": 0.06 } }
+      ] },
+    { "type": "area", "category": "graphs", "title": "Area under a curve",
+      "nodes": [
+        { "id": "ax", "type": "axes", "props": { "size": [4.0, 3.0], "xRange": [0.0, 3.0], "yRange": [0.0, 2.5], "labels": false } },
+        { "id": "f", "type": "plot", "props": { "axes": "ax", "fn": { "expr": "1 + sin(2*x)/2 + x/4" } } },
+        { "id": "it", "type": "area", "props": { "plot": "f", "domain": [0.5, 2.5], "fillOpacity": 0.45 } }
+      ] },
+    { "type": "riemann", "category": "graphs", "title": "Riemann sum",
+      "nodes": [
+        { "id": "ax", "type": "axes", "props": { "size": [4.0, 3.0], "xRange": [0.0, 3.0], "yRange": [0.0, 2.5], "labels": false } },
+        { "id": "f", "type": "plot", "props": { "axes": "ax", "fn": { "expr": "0.3 + x^2/4" } } },
+        { "id": "it", "type": "riemann", "props": { "plot": "f", "domain": [0.25, 2.75], "count": 6, "sample": "mid" } }
+      ] },
+
+    { "type": "barChart", "category": "charts", "title": "Bar chart",
+      "nodes": [{ "id": "it", "type": "barChart", "props": { "values": [3.0, 5.0, 2.0, 6.0], "labels": "A & B & C & D", "width": 4.0, "height": 2.6, "colors": "#58c4dd, #83c167, #ffd75e, #fc6255" } }] },
+    { "type": "table", "category": "charts", "title": "Table",
+      "nodes": [{ "id": "it", "type": "table", "props": { "rows": "x & x^2 \\\\ 1 & 1 \\\\ 2 & 4 \\\\ 3 & 9", "size": 0.55 } }] },
+    { "type": "network", "category": "charts", "title": "Network",
+      "nodes": [{ "id": "it", "type": "network", "props": { "edges": "a-b, b-c, c-d, d-a, a-c", "width": 3.0, "height": 2.4 } }] },
+
+    { "type": "ode", "category": "motion", "title": "Differential equation",
+      "nodes": [{ "id": "it", "type": "ode", "props": { "fn": { "expr": "[y, -sin(x) - 0.25*y]" }, "start": [2.6, 0.0], "domain": [0.0, 24.0], "dt": 0.05, "width": 0.05 } }] },
+    { "type": "trail", "category": "motion", "title": "Trail",
+      "nodes": [
+        { "id": "mover", "type": "dot", "props": { "pos": [1.6, 0.0], "radius": 0.18 } },
+        { "id": "it", "type": "trail", "props": { "target": "mover", "length": 90, "width": 0.08 } }
+      ],
+      "figure": {
+        "params": [{ "id": "t", "value": 0.0 }],
+        "props": { "mover": { "pos": { "expr": "[1.6*cos(t), 1.0*sin(2*t)]" } } },
+        "beats": [{ "id": "go", "frames": 90, "clips": [{ "id": "turn", "type": "tween", "target": "t", "to": 4.2, "ease": "linear" }] }],
+        "frame": 89
+      } },
+    { "type": "vectorField", "category": "motion", "title": "Vector field",
+      "nodes": [{ "id": "it", "type": "vectorField", "props": { "fn": { "expr": "[-y, x]" }, "xRange": [-2.0, 2.0], "yRange": [-1.5, 1.5], "colorHigh": "#fc6255" } }] },
+    { "type": "streamLines", "category": "motion", "title": "Stream lines",
+      "nodes": [{ "id": "it", "type": "streamLines", "props": { "fn": { "expr": "[-y + 0.3*x, x + 0.3*y]" }, "xRange": [-2.0, 2.0], "yRange": [-1.5, 1.5], "step": [0.6, 0.6], "length": 2.0, "colorHigh": "#ffd75e" } }] },
+
+    { "type": "view3d", "category": "3d", "title": "3D view",
+      "nodes": [
+        { "id": "it", "type": "view3d", "props": {} },
+        { "id": "ax", "type": "axes3d", "props": { "view": "it", "xRange": [-1.5, 1.5], "yRange": [-1.5, 1.5], "zRange": [-1.0, 1.5], "labels": false } },
+        { "id": "ball", "type": "sphere", "props": { "view": "it", "radius": 0.8, "resolution": 20 } }
+      ] },
+    { "type": "axes3d", "category": "3d", "title": "3D axes",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "axes3d", "props": { "view": "v", "xRange": [-1.5, 1.5], "yRange": [-1.5, 1.5], "zRange": [-1.0, 1.5], "labels": false, "grid": true } }
+      ] },
+    { "type": "surface", "category": "3d", "title": "Surface",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "surface", "props": { "view": "v", "fn": { "expr": "0.6*sin(1.5*x)*cos(1.5*y)" }, "resolution": [12.0, 12.0], "colors": "#236b8e, #58c4dd, #ffd75e" } }
+      ] },
+    { "type": "parametricSurface", "category": "3d", "title": "Parametric surface",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "parametricSurface", "props": { "view": "v", "fn": { "expr": "[(1.3 + 0.45*cos(v))*cos(u), (1.3 + 0.45*cos(v))*sin(u), 0.45*sin(v)]" }, "vRange": [0.0, 6.283185307179586], "resolution": [18.0, 8.0], "color": "#9a72ac" } }
+      ] },
+    { "type": "curve3d", "category": "3d", "title": "3D curve",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "curve3d", "props": { "view": "v", "fn": { "expr": "[cos(t), sin(t), t/5 - 1]" }, "domain": [0.0, 12.566370614359172], "samples": 120, "width": 0.06 } }
+      ] },
+    { "type": "ode3d", "category": "3d", "title": "3D differential equation",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "ode3d", "props": { "view": "v", "fn": { "expr": "[-y - 0.12*x, x - 0.12*y, 0.12]" }, "start": [1.6, 0.0, -1.0], "domain": [0.0, 18.0], "dt": 0.1, "color": "#fc6255", "width": 0.05 } }
+      ] },
+    { "type": "point3d", "category": "3d", "title": "3D point",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "ax", "type": "axes3d", "props": { "view": "v", "xRange": [-1.5, 1.5], "yRange": [-1.5, 1.5], "zRange": [-1.0, 1.5], "labels": false } },
+        { "id": "it", "type": "point3d", "props": { "view": "v", "pos": [0.8, 0.8, 0.8], "radius": 0.16, "color": "#ffd75e" } }
+      ] },
+    { "type": "line3d", "category": "3d", "title": "3D line",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "ax", "type": "axes3d", "props": { "view": "v", "xRange": [-1.5, 1.5], "yRange": [-1.5, 1.5], "zRange": [-1.0, 1.5], "labels": false } },
+        { "id": "it", "type": "line3d", "props": { "view": "v", "from": [-1.0, -1.0, -0.6], "to": [1.0, 1.2, 1.2], "color": "#58c4dd", "width": 0.06 } }
+      ] },
+    { "type": "arrow3d", "category": "3d", "title": "3D arrow",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "ax", "type": "axes3d", "props": { "view": "v", "xRange": [-1.5, 1.5], "yRange": [-1.5, 1.5], "zRange": [-1.0, 1.5], "labels": false } },
+        { "id": "it", "type": "arrow3d", "props": { "view": "v", "to": [1.0, 1.0, 1.2], "width": 0.06, "tip": 0.35 } }
+      ] },
+    { "type": "cube", "category": "3d", "title": "Cube",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "cube", "props": { "view": "v", "size": [1.6, 1.6, 1.6], "edges": "#ffffff", "edgeWidth": 0.03 } }
+      ] },
+    { "type": "prism", "category": "3d", "title": "Prism",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "prism", "props": { "view": "v", "height": 1.6, "color": "#83c167", "edges": "#ffffff", "edgeWidth": 0.03 } }
+      ] },
+    { "type": "cylinder", "category": "3d", "title": "Cylinder",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "cylinder", "props": { "view": "v", "radius": 0.9, "height": 1.6, "resolution": 24, "color": "#ffd75e" } }
+      ] },
+    { "type": "cone", "category": "3d", "title": "Cone",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "cone", "props": { "view": "v", "radius": 1.0, "height": 1.8, "resolution": 24, "color": "#fc6255" } }
+      ] },
+    { "type": "sphere", "category": "3d", "title": "Sphere",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "sphere", "props": { "view": "v", "radius": 1.1, "resolution": 20, "color": "#e07a3f" } }
+      ] },
+    { "type": "polyhedron", "category": "3d", "title": "Polyhedron",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "polyhedron", "props": { "view": "v", "kind": "dodecahedron", "radius": 1.2, "color": "#9a72ac", "edges": "#ffffff", "edgeWidth": 0.02 } }
+      ] },
+    { "type": "mesh", "category": "3d", "title": "Mesh",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "mesh", "props": { "view": "v", "vertices": [0.0, 0.0, 1.3, 1.1, 0.0, -0.4, -0.55, 0.95, -0.4, -0.55, -0.95, -0.4], "color": "#58c4dd", "edges": "#ffffff", "edgeWidth": 0.03 } }
+      ] },
+    { "type": "group3d", "category": "3d", "title": "3D group",
+      "nodes": [
+        { "id": "v", "type": "view3d", "props": {} },
+        { "id": "it", "type": "group3d", "props": { "view": "v", "matrix": [1.0, 0.5, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0] } },
+        { "id": "c1", "type": "cube", "props": { "view": "v", "group": "it", "pos": [-0.7, -0.7, 0.0], "size": [0.9, 0.9, 0.9], "edges": "#ffffff" } },
+        { "id": "c2", "type": "cube", "props": { "view": "v", "group": "it", "pos": [0.7, 0.7, 0.0], "size": [0.9, 0.9, 0.9], "color": "#ffd75e", "edges": "#ffffff" } }
+      ] },
+
+    { "type": "image", "category": "media", "title": "Picture",
+      "nodes": [{ "id": "it", "type": "image", "props": { "src": "picture.png", "width": 3.0 } }] },
+    { "type": "svg", "category": "media", "title": "SVG drawing",
+      "nodes": [{ "id": "it", "type": "svg", "props": { "src": "drawing.svg", "width": 2.2 } }] },
+    { "type": "magnifier", "category": "media", "title": "Magnifier",
+      "nodes": [
+        { "id": "wave", "type": "curve", "props": { "fn": { "expr": "[t, 0.5*sin(3*t)]" }, "domain": [-2.5, 0.5], "color": "#58c4dd" } },
+        { "id": "it", "type": "magnifier", "props": { "pos": [1.7, 0.2], "size": [1.6, 1.6], "source": [-1.0, -0.5], "zoom": 2.5, "shape": "circle" } }
+      ] },
+
+    { "type": "group", "category": "structure", "title": "Group",
+      "nodes": [
+        { "id": "it", "type": "group", "props": { "rotate": 15.0 } },
+        { "id": "m1", "type": "circle", "props": { "group": "it", "pos": [-0.9, 0.0], "radius": 0.7, "fill": "#fc625533" } },
+        { "id": "m2", "type": "rect", "props": { "group": "it", "pos": [0.9, 0.0], "size": [1.3, 1.3], "color": "#58c4dd", "fill": "#58c4dd33" } }
+      ] },
+    { "type": "camera", "category": "structure", "title": "Camera",
+      "nodes": [
+        { "id": "frame", "type": "rect", "props": { "size": [3.2, 1.8], "radius": 0.08, "dash": "dashed", "color": "#ffd75e" } },
+        { "id": "subject", "type": "circle", "props": { "radius": 0.45, "fill": "#58c4dd33", "color": "#58c4dd" } },
+        { "id": "it", "type": "camera", "props": {} }
+      ] }
+  ]
+}

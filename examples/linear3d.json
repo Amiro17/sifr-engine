@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "A matrix moves all of space", "pos": [-4.3, 3.3], "size": 0.55 } },
+    { "id": "A", "type": "math", "props": { "src": "A = \\begin{pmatrix} 1 & 0.6 & 0.4 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}", "pos": [-4.6, 0.6], "size": 0.55 } },
+    { "id": "B", "type": "math", "props": { "src": "A = \\begin{pmatrix} 1.5 & 0.6 & 0.4 \\\\ 0 & 0.8 & 0 \\\\ 0 & 0 & 1.2 \\end{pmatrix}", "pos": [-4.6, 0.6], "size": 0.55 } },
+    { "id": "v", "type": "view3d", "props": { "pos": [2.3, -1.5], "scale": 1.4, "yaw": 28, "pitch": 24 } },
+    { "id": "space", "type": "group3d", "props": { "view": "v" } },
+    { "id": "floor", "type": "axes3d", "props": { "view": "v", "group": "space", "xRange": [-1.5, 1.5], "yRange": [-1.5, 1.5], "zRange": [0, 1.7], "grid": true, "labels": false, "ticks": 0.5, "xLabel": "", "yLabel": "", "zLabel": "", "color": "#7b8598" } },
+    { "id": "box", "type": "cube", "props": { "view": "v", "group": "space", "pos": [0.5, 0.5, 0.5], "color": "#58c4dd55", "edges": "#9fdcec" } },
+    { "id": "e1", "type": "arrow3d", "props": { "view": "v", "group": "space", "from": [0, 0, 0], "to": [1, 0, 0], "color": "#fc6255", "width": 0.06 } },
+    { "id": "e2", "type": "arrow3d", "props": { "view": "v", "group": "space", "from": [0, 0, 0], "to": [0, 1, 0], "color": "#83c167", "width": 0.06 } },
+    { "id": "e3", "type": "arrow3d", "props": { "view": "v", "group": "space", "from": [0, 0, 0], "to": [0, 0, 1], "color": "#ffd75e", "width": 0.06 } },
+    { "id": "tip1", "type": "point3d", "props": { "view": "v", "group": "space", "pos": [1, 0, 0], "radius": 0.01, "color": "#fc6255" } },
+    { "id": "tip2", "type": "point3d", "props": { "view": "v", "group": "space", "pos": [0, 1, 0], "radius": 0.01, "color": "#83c167" } },
+    { "id": "tip3", "type": "point3d", "props": { "view": "v", "group": "space", "pos": [0, 0, 1], "radius": 0.01, "color": "#ffd75e" } },
+    { "id": "l1", "type": "math", "props": { "src": "\\hat{\\imath}", "attach": "tip1", "offset": [-0.3, 0.38], "size": 0.5, "color": "#fc6255" } },
+    { "id": "l2", "type": "math", "props": { "src": "\\hat{\\jmath}", "attach": "tip2", "offset": [0.2, 0.45], "size": 0.5, "color": "#83c167" } },
+    { "id": "l3", "type": "math", "props": { "src": "\\hat{k}", "attach": "tip3", "offset": [-0.42, 0.1], "size": 0.5, "color": "#ffd75e" } }
+  ],
+  "beats": [
+    { "id": "appear", "name": "Space and its basis", "frames": 90, "clips": [
+      { "id": "c_title", "type": "create", "node": "title", "frames": 40 },
+      { "id": "c_v", "type": "create", "node": "v", "frames": 70 },
+      { "id": "c_l1", "type": "create", "node": "l1", "offset": 50, "frames": 30 },
+      { "id": "c_l2", "type": "create", "node": "l2", "offset": 55, "frames": 30 },
+      { "id": "c_l3", "type": "create", "node": "l3", "offset": 60, "frames": 30 }
+    ] },
+    { "id": "shear", "name": "Shear", "frames": 120, "clips": [
+      { "id": "c_A", "type": "create", "node": "A", "frames": 50, "style": "write" },
+      { "id": "t_shear", "type": "tween", "target": "space.matrix", "to": [1, 0.6, 0.4, 0, 1, 0, 0, 0, 1], "offset": 20 }
+    ] },
+    { "id": "stretch", "name": "Stretch", "frames": 120, "clips": [
+      { "id": "m_AB", "type": "morph", "from": "A", "to": "B", "frames": 60 },
+      { "id": "t_stretch", "type": "tween", "target": "space.matrix", "to": [1.5, 0.6, 0.4, 0, 0.8, 0, 0, 0, 1.2], "offset": 20 }
+    ] },
+    { "id": "turn", "name": "Turn it all", "frames": 150, "clips": [
+      { "id": "x_l1", "type": "exit", "node": "l1", "frames": 25 },
+      { "id": "x_l2", "type": "exit", "node": "l2", "frames": 25 },
+      { "id": "x_l3", "type": "exit", "node": "l3", "frames": 25 },
+      { "id": "t_turn", "type": "tween", "target": "space.rotate", "to": [0, 0, 100], "ease": "easeInOut" }
+    ] },
+    { "id": "hold", "name": "Hold", "frames": 40, "clips": [] }
+  ],
+  "audio": []
+}

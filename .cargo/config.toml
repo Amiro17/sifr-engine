@@ -1,0 +1,3 @@
+[alias]
+# `cargo sifr <command>` runs the CLI without installing it.
+sifr = "run --quiet --package sifr-cli --"

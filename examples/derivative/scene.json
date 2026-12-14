@@ -1,0 +1,819 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [
+    {
+      "id": "x",
+      "value": 3.0
+    },
+    {
+      "id": "dx",
+      "value": 0.0
+    },
+    {
+      "id": "a",
+      "value": -1.5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "title",
+      "type": "math",
+      "props": {
+        "pos": [
+          0.0,
+          3.55
+        ],
+        "size": 0.55,
+        "src": "\\text{Why is } \\frac{d}{dx}\\, x^2 = 2x \\text{?}"
+      }
+    },
+    {
+      "id": "sq",
+      "type": "group",
+      "props": {
+        "pos": [
+          -6.4,
+          -1.5
+        ]
+      }
+    },
+    {
+      "id": "square",
+      "type": "rect",
+      "props": {
+        "color": "#58c4dd",
+        "fill": "#58c4dd40",
+        "group": "sq",
+        "pos": {
+          "expr": "[x / 2, x / 2]"
+        },
+        "size": {
+          "expr": "[x, x]"
+        }
+      }
+    },
+    {
+      "id": "area",
+      "type": "math",
+      "props": {
+        "attach": "square",
+        "group": "sq",
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "src": "x^2"
+      }
+    },
+    {
+      "id": "brx",
+      "type": "brace",
+      "props": {
+        "from": [
+          0.0,
+          -0.15
+        ],
+        "group": "sq",
+        "to": {
+          "expr": "[x, -0.15]"
+        }
+      }
+    },
+    {
+      "id": "lx",
+      "type": "math",
+      "props": {
+        "attach": "brx",
+        "group": "sq",
+        "offset": [
+          0.0,
+          -0.55
+        ],
+        "src": "x"
+      }
+    },
+    {
+      "id": "bry",
+      "type": "brace",
+      "props": {
+        "from": {
+          "expr": "[-0.15, x]"
+        },
+        "group": "sq",
+        "to": [
+          -0.15,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "ly",
+      "type": "math",
+      "props": {
+        "attach": "bry",
+        "group": "sq",
+        "offset": [
+          -0.5,
+          0.0
+        ],
+        "src": "x"
+      }
+    },
+    {
+      "id": "strips",
+      "type": "group",
+      "props": {
+        "group": "sq"
+      }
+    },
+    {
+      "id": "right",
+      "type": "rect",
+      "props": {
+        "color": "#83c167",
+        "fill": "#83c16755",
+        "group": "strips",
+        "pos": {
+          "expr": "[x + dx / 2, x / 2]"
+        },
+        "size": {
+          "expr": "[dx, x]"
+        }
+      }
+    },
+    {
+      "id": "top",
+      "type": "rect",
+      "props": {
+        "color": "#83c167",
+        "fill": "#83c16755",
+        "group": "strips",
+        "pos": {
+          "expr": "[x / 2, x + dx / 2]"
+        },
+        "size": {
+          "expr": "[x, dx]"
+        }
+      }
+    },
+    {
+      "id": "corner",
+      "type": "rect",
+      "props": {
+        "color": "#fc6255",
+        "fill": "#fc625580",
+        "group": "sq",
+        "pos": {
+          "expr": "[x + dx / 2, x + dx / 2]"
+        },
+        "size": {
+          "expr": "[dx, dx]"
+        }
+      }
+    },
+    {
+      "id": "brdx",
+      "type": "brace",
+      "props": {
+        "depth": 0.18,
+        "from": {
+          "expr": "[x, -0.15]"
+        },
+        "group": "sq",
+        "to": {
+          "expr": "[x + dx, -0.15]"
+        }
+      }
+    },
+    {
+      "id": "ldx",
+      "type": "math",
+      "props": {
+        "attach": "brdx",
+        "group": "sq",
+        "offset": [
+          0.2,
+          -0.5
+        ],
+        "size": 0.45,
+        "src": "dx"
+      }
+    },
+    {
+      "id": "lr",
+      "type": "math",
+      "props": {
+        "attach": "right",
+        "group": "sq",
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "rotate": 90.0,
+        "size": 0.4,
+        "src": "x\\,dx"
+      }
+    },
+    {
+      "id": "lt",
+      "type": "math",
+      "props": {
+        "attach": "top",
+        "group": "sq",
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "size": 0.4,
+        "src": "x\\,dx"
+      }
+    },
+    {
+      "id": "f1",
+      "type": "math",
+      "props": {
+        "pos": [
+          3.6,
+          2.0
+        ],
+        "src": "d(x^2) = x\\,dx + x\\,dx + (dx)^2"
+      }
+    },
+    {
+      "id": "f2",
+      "type": "math",
+      "props": {
+        "pos": [
+          3.6,
+          2.0
+        ],
+        "src": "d(x^2) = 2x\\,dx + (dx)^2"
+      }
+    },
+    {
+      "id": "rx",
+      "type": "readout",
+      "props": {
+        "color": "#83c167",
+        "pos": [
+          3.6,
+          0.7
+        ],
+        "prefix": "x\\,dx = ",
+        "size": 0.5,
+        "value": {
+          "expr": "x * dx"
+        }
+      }
+    },
+    {
+      "id": "rc",
+      "type": "readout",
+      "props": {
+        "color": "#fc6255",
+        "decimals": 3.0,
+        "pos": [
+          3.6,
+          -0.2
+        ],
+        "prefix": "(dx)^2 = ",
+        "size": 0.5,
+        "value": {
+          "expr": "dx^2"
+        }
+      }
+    },
+    {
+      "id": "f3",
+      "type": "math",
+      "props": {
+        "pos": [
+          3.6,
+          -1.5
+        ],
+        "src": "\\frac{d(x^2)}{dx} = 2x + dx"
+      }
+    },
+    {
+      "id": "f4",
+      "type": "math",
+      "props": {
+        "pos": [
+          3.6,
+          -1.5
+        ],
+        "src": "\\frac{d}{dx}\\, x^2 = 2x"
+      }
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "props": {
+        "pos": [
+          -3.6,
+          0.1
+        ],
+        "size": [
+          6.4,
+          5.2
+        ],
+        "xLabel": "x",
+        "xRange": [
+          -2.2,
+          2.2
+        ],
+        "yLabel": "x^2",
+        "yRange": [
+          -0.5,
+          4.5
+        ]
+      }
+    },
+    {
+      "id": "f",
+      "type": "plot",
+      "props": {
+        "axes": "ax",
+        "domain": [
+          -2.1,
+          2.1
+        ],
+        "fn": {
+          "expr": "x^2"
+        }
+      }
+    },
+    {
+      "id": "tg",
+      "type": "tangent",
+      "props": {
+        "length": 2.6,
+        "plot": "f",
+        "x": {
+          "expr": "a"
+        }
+      }
+    },
+    {
+      "id": "p",
+      "type": "dot",
+      "props": {
+        "axes": "ax",
+        "pos": {
+          "expr": "[a, a^2]"
+        }
+      }
+    },
+    {
+      "id": "slope",
+      "type": "readout",
+      "props": {
+        "color": "#ffd75e",
+        "pos": [
+          3.6,
+          0.7
+        ],
+        "prefix": "\\text{slope} = 2x = ",
+        "size": 0.55,
+        "value": {
+          "expr": "2 * a"
+        }
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "intro",
+      "frames": 462,
+      "clips": [
+        {
+          "id": "c1",
+          "frames": 103,
+          "type": "create",
+          "node": "title",
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "id": "sides",
+      "frames": 339,
+      "clips": [
+        {
+          "id": "c2",
+          "frames": 94,
+          "type": "create",
+          "node": "square",
+          "ease": "smooth"
+        },
+        {
+          "id": "c3",
+          "offset": 57,
+          "frames": 57,
+          "type": "create",
+          "node": "brx",
+          "ease": "smooth"
+        },
+        {
+          "id": "c4",
+          "offset": 85,
+          "frames": 47,
+          "type": "create",
+          "node": "lx",
+          "ease": "smooth"
+        },
+        {
+          "id": "c5",
+          "offset": 57,
+          "frames": 57,
+          "type": "create",
+          "node": "bry",
+          "ease": "smooth"
+        },
+        {
+          "id": "c6",
+          "offset": 85,
+          "frames": 47,
+          "type": "create",
+          "node": "ly",
+          "ease": "smooth"
+        },
+        {
+          "id": "c7",
+          "offset": 113,
+          "frames": 57,
+          "type": "create",
+          "node": "area",
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "id": "grow",
+      "frames": 297,
+      "clips": [
+        {
+          "id": "t1",
+          "frames": 139,
+          "type": "tween",
+          "target": "dx",
+          "to": 0.8,
+          "ease": "smooth"
+        },
+        {
+          "id": "c8",
+          "frames": 99,
+          "type": "create",
+          "node": "strips",
+          "ease": "smooth",
+          "lag": 0.5
+        },
+        {
+          "id": "c9",
+          "offset": 59,
+          "frames": 79,
+          "type": "create",
+          "node": "corner",
+          "ease": "smooth"
+        },
+        {
+          "id": "c10",
+          "offset": 119,
+          "frames": 59,
+          "type": "create",
+          "node": "brdx",
+          "ease": "smooth"
+        },
+        {
+          "id": "c11",
+          "offset": 149,
+          "frames": 50,
+          "type": "create",
+          "node": "ldx",
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "frames": 532,
+      "clips": [
+        {
+          "id": "c12",
+          "frames": 67,
+          "type": "create",
+          "node": "lr",
+          "ease": "smooth"
+        },
+        {
+          "id": "c13",
+          "frames": 67,
+          "type": "create",
+          "node": "lt",
+          "ease": "smooth"
+        },
+        {
+          "id": "i1",
+          "offset": 44,
+          "frames": 155,
+          "type": "indicate",
+          "node": "strips",
+          "scale": 1.05,
+          "ease": "smooth",
+          "lag": 0.6
+        },
+        {
+          "id": "i2",
+          "offset": 222,
+          "frames": 89,
+          "type": "indicate",
+          "node": "corner",
+          "scale": 1.3,
+          "ease": "smooth"
+        },
+        {
+          "id": "c14",
+          "offset": 67,
+          "frames": 89,
+          "type": "create",
+          "node": "f1",
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "frames": 347,
+      "clips": [
+        {
+          "id": "m1",
+          "frames": 139,
+          "type": "morph",
+          "from": "f1",
+          "to": "f2",
+          "match": "auto",
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "id": "shrink",
+      "frames": 504,
+      "clips": [
+        {
+          "id": "x1",
+          "frames": 42,
+          "type": "exit",
+          "node": "lr",
+          "ease": "smooth"
+        },
+        {
+          "id": "x2",
+          "frames": 42,
+          "type": "exit",
+          "node": "lt",
+          "ease": "smooth"
+        },
+        {
+          "id": "c15",
+          "frames": 63,
+          "type": "create",
+          "node": "rx",
+          "ease": "smooth"
+        },
+        {
+          "id": "c16",
+          "frames": 63,
+          "type": "create",
+          "node": "rc",
+          "ease": "smooth"
+        },
+        {
+          "id": "t4",
+          "offset": 84,
+          "frames": 252,
+          "type": "tween",
+          "target": "dx",
+          "to": 0.15,
+          "ease": "smooth"
+        },
+        {
+          "id": "i3",
+          "offset": 357,
+          "frames": 84,
+          "type": "indicate",
+          "node": "rc",
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "frames": 478,
+      "clips": [
+        {
+          "id": "c17",
+          "frames": 80,
+          "type": "create",
+          "node": "f3",
+          "ease": "smooth"
+        },
+        {
+          "id": "t5",
+          "offset": 120,
+          "frames": 139,
+          "type": "tween",
+          "target": "dx",
+          "to": 0.02,
+          "ease": "smooth"
+        },
+        {
+          "id": "m2",
+          "offset": 279,
+          "frames": 120,
+          "type": "morph",
+          "from": "f3",
+          "to": "f4",
+          "match": "auto",
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "frames": 394,
+      "clips": [
+        {
+          "id": "x3",
+          "frames": 82,
+          "type": "exit",
+          "node": "sq",
+          "ease": "smooth",
+          "lag": 0.3
+        },
+        {
+          "id": "x4",
+          "frames": 49,
+          "type": "exit",
+          "node": "rx",
+          "ease": "smooth"
+        },
+        {
+          "id": "x5",
+          "frames": 49,
+          "type": "exit",
+          "node": "rc",
+          "ease": "smooth"
+        },
+        {
+          "id": "x6",
+          "frames": 49,
+          "type": "exit",
+          "node": "f2",
+          "ease": "smooth"
+        },
+        {
+          "id": "c18",
+          "offset": 49,
+          "frames": 82,
+          "type": "create",
+          "node": "ax",
+          "ease": "smooth"
+        },
+        {
+          "id": "c19",
+          "offset": 99,
+          "frames": 82,
+          "type": "create",
+          "node": "f",
+          "ease": "smooth"
+        },
+        {
+          "id": "c20",
+          "offset": 181,
+          "frames": 33,
+          "type": "create",
+          "node": "p",
+          "ease": "smooth"
+        },
+        {
+          "id": "c21",
+          "offset": 181,
+          "frames": 49,
+          "type": "create",
+          "node": "tg",
+          "ease": "smooth"
+        },
+        {
+          "id": "c22",
+          "offset": 197,
+          "frames": 49,
+          "type": "create",
+          "node": "slope",
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "id": "slide",
+      "frames": 240,
+      "clips": [
+        {
+          "id": "t10",
+          "type": "tween",
+          "target": "a",
+          "to": 1.5,
+          "ease": "doubleSmooth"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "frames": 185,
+      "clips": [
+        {
+          "id": "i4",
+          "frames": 77,
+          "type": "indicate",
+          "node": "f4",
+          "ease": "smooth"
+        }
+      ]
+    }
+  ],
+  "audio": [
+    {
+      "id": "vo1",
+      "src": "voice/intro.wav",
+      "beat": "intro",
+      "offset": 10,
+      "gain": 1.0,
+      "caption": "Why is the derivative of x squared equal to two x? Here is a picture that makes it obvious."
+    },
+    {
+      "id": "vo2",
+      "src": "voice/square.wav",
+      "beat": "sides",
+      "offset": 0,
+      "gain": 1.0,
+      "caption": "Think of x squared as the area of a square, whose sides are x long."
+    },
+    {
+      "id": "vo3",
+      "src": "voice/grow.wav",
+      "beat": "grow",
+      "offset": 0,
+      "gain": 1.0,
+      "caption": "Now make each side a tiny bit longer, by d x."
+    },
+    {
+      "id": "vo4",
+      "src": "voice/parts.wav",
+      "beat": "parts",
+      "offset": 0,
+      "gain": 1.0,
+      "caption": "The area grows by two thin strips, each x by d x, and one tiny corner, d x by d x."
+    },
+    {
+      "id": "vo5",
+      "src": "voice/combine.wav",
+      "beat": "combine",
+      "offset": 0,
+      "gain": 1.0,
+      "caption": "So the change in area is two x d x, plus d x squared."
+    },
+    {
+      "id": "vo6",
+      "src": "voice/shrink.wav",
+      "beat": "shrink",
+      "offset": 0,
+      "gain": 1.0,
+      "caption": "As d x gets smaller, the corner shrinks much faster than the strips. Soon it hardly counts."
+    },
+    {
+      "id": "vo7",
+      "src": "voice/result.wav",
+      "beat": "result",
+      "offset": 0,
+      "gain": 1.0,
+      "caption": "Divide by d x, and let d x go to zero. The derivative of x squared is two x."
+    },
+    {
+      "id": "vo8",
+      "src": "voice/graph.wav",
+      "beat": "graph",
+      "offset": 0,
+      "gain": 1.0,
+      "caption": "On the graph of x squared, that is the slope of the tangent line, at every point."
+    },
+    {
+      "id": "vo9",
+      "src": "voice/end.wav",
+      "beat": "end",
+      "offset": 0,
+      "gain": 1.0,
+      "caption": "Twice x, everywhere."
+    }
+  ]
+}

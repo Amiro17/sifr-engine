@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "fps": 30,
+  "description": "Clips placed by one another, and tweens and highlights that play more than once.",
+  "params": [
+    { "id": "t", "value": 0 }
+  ],
+  "nodes": [
+    { "id": "title", "type": "text", "props": { "src": "One after another", "pos": [0, 3.3], "size": 0.6 } },
+    { "id": "title2", "type": "text", "props": { "src": "Again and again", "pos": [0, 3.3], "size": 0.6 } },
+    { "id": "s1", "type": "circle", "props": { "pos": [-4, 1], "radius": 1, "color": "#58c4dd", "fill": "#58c4dd40" } },
+    { "id": "s2", "type": "rect", "props": { "pos": [0, 1], "size": [2, 2], "radius": 0.15, "color": "#83c167", "fill": "#83c16740" } },
+    { "id": "s3", "type": "star", "props": { "pos": [4, 1], "radius": 1.15, "color": "#ffd75e", "fill": "#ffd75e40" } },
+    { "id": "gear", "type": "regularPolygon", "props": { "pos": [-5, -1.6], "radius": 0.9, "sides": 8, "color": "#fc6255", "fill": "#fc625540" } },
+    { "id": "track", "type": "line", "props": { "from": [3.5, -1.6], "to": [6.5, -1.6], "color": "#888888", "dash": "dotted" } },
+    { "id": "ball", "type": "dot", "props": { "pos": { "expr": "[lerp(3.5, 6.5, t), -1.6]" }, "radius": 0.18 } },
+    { "id": "eq", "type": "math", "props": { "src": "a^2 + b^2 = c^2", "pos": [0, -1.6] } },
+    { "id": "l1", "type": "text", "props": { "src": "turns four times", "pos": [-5, -3.2], "size": 0.4, "color": "#bbbbbb" } },
+    { "id": "l2", "type": "text", "props": { "src": "pulses three times", "pos": [0, -3.2], "size": 0.4, "color": "#bbbbbb" } },
+    { "id": "l3", "type": "text", "props": { "src": "there and back, twice", "pos": [5, -3.2], "size": 0.4, "color": "#bbbbbb" } }
+  ],
+  "beats": [
+    {
+      "id": "chain",
+      "name": "One after another",
+      "frames": 90,
+      "clips": [
+        { "id": "in1", "type": "create", "node": "s1", "frames": 30 },
+        { "id": "in2", "type": "create", "node": "s2", "after": "in1", "offset": -10, "frames": 30 },
+        { "id": "in3", "type": "create", "node": "s3", "after": "in2", "offset": -10, "frames": 30 },
+        { "id": "ti", "type": "create", "node": "title", "with": "in1", "frames": 20 }
+      ]
+    },
+    {
+      "id": "loops",
+      "name": "Again and again",
+      "frames": 150,
+      "clips": [
+        { "id": "retitle", "type": "morph", "from": "title", "to": "title2", "frames": 30 },
+        { "id": "gin", "type": "create", "node": "gear", "frames": 20 },
+        { "id": "spin", "type": "tween", "target": "gear.rotate", "to": 360, "repeat": 4, "after": "gin" },
+        { "id": "ein", "type": "create", "node": "eq", "with": "gin", "frames": 20 },
+        { "id": "pulse", "type": "indicate", "node": "eq", "repeat": 3, "after": "ein", "frames": 90 },
+        { "id": "bin", "type": "create", "node": "track", "with": "gin", "frames": 20 },
+        { "id": "din", "type": "create", "node": "ball", "with": "bin", "frames": 20 },
+        { "id": "bounce", "type": "tween", "target": "t", "to": 1, "repeat": 4, "alternate": true, "after": "bin", "frames": 120 },
+        { "id": "lin", "type": "create", "node": "l1", "with": "gin", "offset": 10, "frames": 20 },
+        { "id": "lin2", "type": "create", "node": "l2", "after": "lin", "offset": -10, "frames": 20 },
+        { "id": "lin3", "type": "create", "node": "l3", "after": "lin2", "offset": -10, "frames": 20 }
+      ]
+    }
+  ],
+  "audio": []
+}

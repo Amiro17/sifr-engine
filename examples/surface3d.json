@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "fps": 60,
+  "params": [{ "id": "k", "value": 0 }],
+  "nodes": [
+    { "id": "title", "type": "math", "props": { "src": "z = k \\sin x \\cos y", "pos": [-4.6, 3.2], "size": 0.6 } },
+    { "id": "kval", "type": "readout", "props": { "value": { "expr": "k" }, "prefix": "k = ", "decimals": 2, "pos": [-4.6, 2.2], "size": 0.5, "color": "#fc6255" } },
+    { "id": "v", "type": "view3d", "props": { "pos": [1.6, -0.6], "scale": 1.1025, "yaw": 30, "pitch": 25 } },
+    { "id": "ax", "type": "axes3d", "props": { "view": "v", "xRange": [-3.2, 3.2], "yRange": [-3.2, 3.2], "zRange": [-1.5, 2], "grid": true } },
+    { "id": "s", "type": "surface", "props": { "view": "v", "fn": { "expr": "k * sin(x) * cos(y)" }, "xRange": [-3, 3], "yRange": [-3, 3], "resolution": [30, 30], "colorHigh": "#fc6255" } }
+  ],
+  "beats": [
+    { "id": "draw", "frames": 90, "clips": [
+      { "id": "c1", "type": "create", "node": "v", "frames": 60 },
+      { "id": "c2", "type": "create", "node": "title", "frames": 40 },
+      { "id": "c3", "type": "create", "node": "kval", "offset": 30, "frames": 30 }
+    ] },
+    { "id": "rise", "frames": 120, "clips": [
+      { "id": "t1", "type": "tween", "target": "k", "to": 1 }
+    ] },
+    { "id": "orbit", "frames": 180, "clips": [
+      { "id": "t2", "type": "tween", "target": "v.yaw", "to": 120, "ease": "easeInOut" },
+      { "id": "t3", "type": "tween", "target": "v.pitch", "to": 40, "ease": "easeInOut" }
+    ] },
+    { "id": "flip", "frames": 120, "clips": [
+      { "id": "t4", "type": "tween", "target": "k", "to": -1, "ease": "doubleSmooth" }
+    ] },
+    { "id": "hold", "frames": 40, "clips": [] }
+  ],
+  "audio": []
+}
