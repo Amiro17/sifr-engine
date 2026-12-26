@@ -33,6 +33,18 @@ Alternative rights require a separate written agreement. Buying a
 subscription to the hosted service at sifrstudio.app does not change the
 license on this repository.
 
+## The name and the logo
+
+The license covers the code. It does not give you rights to the name
+"Sifr" or the Sifr logo, which identify this project and the service at
+sifrstudio.app.
+
+- You may use the name to say what is true: that your work uses Sifr, is
+  based on it or works with it.
+- If you publish a modified version, give it a name and a logo of its own,
+  and do not suggest that this project made or endorses it.
+- Unmodified copies may keep both.
+
 ## Other components
 
 - The [bundled fonts](crates/sifr-core/fonts/NOTICE.txt) retain their
