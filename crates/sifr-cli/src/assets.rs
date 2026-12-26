@@ -8,14 +8,18 @@ use std::path::{Component, Path, PathBuf};
 use sifr_core::Session;
 use sifr_core::assets::AssetKind;
 
+/// Whether a path begins with a Windows drive (`C:/...`). That is absolute on
+/// Windows and a plain name elsewhere: refused by name, a scene gets the same
+/// answer on every system.
+pub fn names_drive(path: &str) -> bool {
+    matches!(path.as_bytes(), [letter, b':', ..] if letter.is_ascii_alphabetic())
+}
+
 /// Where `src` is, if it is a plain relative path that resolves inside
 /// `dir` (links followed). `Err` says why not.
 pub fn locate(dir: &Path, src: &str) -> Result<PathBuf, String> {
     let given = Path::new(src);
-    // `C:/...` is absolute on Windows and a plain name elsewhere: a scene
-    // gets the same answer on every system.
-    let drive = matches!(src.as_bytes(), [letter, b':', ..] if letter.is_ascii_alphabetic());
-    if drive
+    if names_drive(src)
         || given.is_absolute()
         || given
             .components()

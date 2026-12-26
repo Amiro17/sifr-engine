@@ -229,6 +229,8 @@ impl SifrMcp {
         let given = Path::new(path);
         let joined = if given.is_absolute() {
             given.to_path_buf()
+        } else if crate::assets::names_drive(path) {
+            return Err(outside());
         } else {
             self.root.join(given)
         };
