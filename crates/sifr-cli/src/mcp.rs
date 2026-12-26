@@ -673,7 +673,7 @@ impl SifrMcp {
     }
 
     #[tool(
-        description = "Export the animation as video (.mp4, .webm, .mov or .gif, by the output extension), with its audio tracks. Needs ffmpeg. Takes a few seconds."
+        description = "Export the animation as video (.mp4, .webm, .mov or .gif, by the output extension), with its audio tracks. A .gif needs no ffmpeg; the others do. Takes a few seconds."
     )]
     async fn export(
         &self,

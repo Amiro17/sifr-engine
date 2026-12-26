@@ -554,6 +554,9 @@ class Builder:
             list(pool.map(self.make, self.jobs))
         # For AI agents: the whole authoring guide in one file.
         shutil.copyfile(self.root / "AGENTS.md", self.pages / "llms-full.txt")
+        # The one-line installers are served from this address.
+        for name in ("install.sh", "install.ps1"):
+            shutil.copyfile(self.root / "tools" / name, self.pages / name)
         shutil.copyfile(HERE / "zensical.toml", self.out / "zensical.toml")
         tool = Path(sys.executable).with_name("zensical" + (".exe" if os.name == "nt" else ""))
         subprocess.run([tool if tool.is_file() else "zensical", "build", "--clean", "--strict"], cwd=self.out, check=True)

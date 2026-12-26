@@ -1,8 +1,8 @@
 //! Video export: render every frame in parallel and pipe them, in order, to
-//! ffmpeg as raw RGBA.
+//! ffmpeg as raw pixels, or write them as a GIF here (see `gif`).
 //!
 //! Frames are pure functions of the document, so workers render them
-//! independently. A writer feeds ffmpeg strictly in frame order, and
+//! independently. A writer takes them strictly in frame order, and
 //! workers never run more than a few pictures ahead of it, so memory stays
 //! bounded.
 //!
@@ -21,13 +21,14 @@
 //! Colour: RGB is converted to Y'CbCr with the BT.709 matrix at TV range,
 //! and the file is tagged to match, so players show the colours the
 //! renderer drew. For MP4 and WebM the render threads convert (4:2:0, a
-//! third of the bytes to pipe); ffmpeg converts for ProRes and GIF. Frames
-//! are composited over black (video has no alpha).
+//! third of the bytes to pipe); ffmpeg converts for ProRes. Frames are
+//! composited over black (video has no alpha).
 
 use std::collections::{BTreeMap, HashMap};
-use std::io::{BufRead, BufReader, Write};
+use std::fs::File;
+use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::mpsc::sync_channel;
 use std::sync::{Arc, Condvar, Mutex};
@@ -35,8 +36,11 @@ use std::time::Instant;
 
 use serde::Serialize;
 use sifr_core::captions::{self, Cue};
+use sifr_core::compile::Compiled;
 use sifr_core::{Problem, Session};
-use sifr_raster::video::{self, Overlay};
+use sifr_raster::video::{self, Overlay, Painter};
+
+use crate::gif;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -62,6 +66,11 @@ impl Format {
     /// converted with BT.709) instead of RGBA ones.
     fn takes_yuv(self) -> bool {
         matches!(self, Format::Mp4 | Format::Webm)
+    }
+
+    /// Whether ffmpeg makes the file.
+    fn takes_ffmpeg(self) -> bool {
+        self != Format::Gif
     }
 
     fn muxer(self) -> &'static str {
@@ -306,17 +315,7 @@ fn ffmpeg_args(
             args.extend([s("-c:v"), s("prores_ks"), s("-profile:v"), s("3")]);
             args.extend(tags.map(s));
         }
-        Format::Gif => {
-            args.extend([
-                s("-vf"),
-                format!(
-                    "fps={},split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=sierra2_4a",
-                    opts.gif_fps
-                ),
-                s("-loop"),
-                s("0"),
-            ]);
-        }
+        Format::Gif => unreachable!("GIF is written without ffmpeg"),
     }
     if !tracks.is_empty() {
         let mut graph = String::new();
@@ -366,11 +365,11 @@ fn ffmpeg_args(
 
 /// How to get ffmpeg on this system.
 const FFMPEG_HINT: &str = if cfg!(windows) {
-    "install it with `winget install Gyan.FFmpeg` and open a new terminal, or pass --ffmpeg <path>"
+    "install it with `winget install Gyan.FFmpeg` and open a new terminal, pass --ffmpeg <path>, or export a .gif, which needs none"
 } else if cfg!(target_os = "macos") {
-    "install it with `brew install ffmpeg`, or pass --ffmpeg <path>"
+    "install it with `brew install ffmpeg`, pass --ffmpeg <path>, or export a .gif, which needs none"
 } else {
-    "install it with your package manager (`sudo apt install ffmpeg`), or pass --ffmpeg <path>"
+    "install it with your package manager (`sudo apt install ffmpeg`), pass --ffmpeg <path>, or export a .gif, which needs none"
 };
 
 /// Keep the last lines ffmpeg printed, read on a thread of their own so a
@@ -440,6 +439,102 @@ fn preflight(session: &Session, shots: &[(u32, u32)], threads: usize) -> Result<
     }
 }
 
+/// The colours of a GIF, from up to 32 pictures spread over it.
+fn gif_palette(
+    session: &Session,
+    draw: &(dyn Fn(&mut Painter, &Compiled<'_>, u32) -> Result<(), Problem> + Sync),
+    (width, height): (u32, u32),
+    shots: &[(u32, u32)],
+    threads: usize,
+) -> Result<gif::Palette, Problem> {
+    let samples = shots.len().min(32);
+    let next = AtomicUsize::new(0);
+    let colours = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads.min(samples))
+            .map(|_| {
+                scope.spawn(|| -> Result<gif::Colours, Problem> {
+                    let compiled = session.compiled()?;
+                    let mut painter = Painter::new(width, height)?;
+                    let mut colours = gif::Colours::default();
+                    loop {
+                        let i = next.fetch_add(1, Ordering::Relaxed);
+                        if i >= samples {
+                            return Ok(colours);
+                        }
+                        draw(&mut painter, &compiled, shots[i * shots.len() / samples].0)?;
+                        colours.add(painter.rgba());
+                    }
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .map(|w| w.join().expect("a palette thread"))
+            .try_fold(gif::Colours::default(), |all, one| {
+                Ok::<_, Problem>(all.with(one?))
+            })
+    })?;
+    Ok(colours.palette())
+}
+
+/// What takes the pictures, in order, and makes the file.
+enum Sink {
+    Ffmpeg {
+        child: Child,
+        stdin: ChildStdin,
+        tail: std::thread::JoinHandle<Vec<String>>,
+    },
+    Gif(gif::Writer<BufWriter<File>>),
+}
+
+impl Sink {
+    /// Show a picture for one more frame (or tick of a GIF).
+    fn write(&mut self, bytes: &[u8]) -> Result<(), Problem> {
+        match self {
+            Sink::Ffmpeg { stdin, .. } => stdin
+                .write_all(bytes)
+                .map_err(|e| problem("ffmpeg", format!("ffmpeg stopped reading frames: {e}"))),
+            Sink::Gif(writer) => writer.picture(bytes, 1).map_err(gif_problem),
+        }
+    }
+
+    /// The pictures are all there (or `failed`): complete the file.
+    fn finish(self, failed: Option<Problem>) -> Result<(), Problem> {
+        match self {
+            Sink::Ffmpeg {
+                mut child,
+                stdin,
+                tail,
+            } => {
+                drop(stdin); // end of input: ffmpeg finishes the file
+                if let Some(p) = failed {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err(with_tail(p, &tail.join().unwrap_or_default()));
+                }
+                let status = child
+                    .wait()
+                    .map_err(|e| problem("ffmpeg", format!("waiting for ffmpeg: {e}")))?;
+                let tail = tail.join().unwrap_or_default();
+                if status.success() {
+                    Ok(())
+                } else {
+                    let p = problem("ffmpeg", format!("ffmpeg failed ({status})"));
+                    Err(with_tail(p, &tail))
+                }
+            }
+            Sink::Gif(writer) => match failed {
+                Some(p) => Err(p),
+                None => writer.finish().map_err(gif_problem),
+            },
+        }
+    }
+}
+
+fn gif_problem(e: ::gif::EncodingError) -> Problem {
+    problem("io", format!("cannot write the GIF: {e}"))
+}
+
 /// Export the session's document. `scene_dir` resolves audio paths.
 pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Report, Problem> {
     let started = Instant::now();
@@ -492,10 +587,18 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
         opts.burn_captions.then_some(cue_list.as_slice()),
         fps,
     );
-    let shots = &shots;
 
     // Pre-flight: every picture must evaluate.
-    preflight(session, shots, threads)?;
+    preflight(session, &shots, threads)?;
+
+    // A GIF shows only the pictures at its own ticks.
+    let shots = if format == Format::Gif {
+        gif::shots(&shots, fps, opts.gif_fps)
+    } else {
+        shots
+    };
+    let shots = &shots;
+    let to_write: u32 = shots.iter().map(|shot| shot.1).sum();
 
     let mut notes = Vec::new();
     let tracks = if !opts.audio || session.document().audio.is_empty() {
@@ -520,22 +623,60 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
             .and_then(|n| n.to_str())
             .unwrap_or("export")
     ));
-    let args = ffmpeg_args(opts, format, fps, &tracks, &tmp);
-    let mut child = Command::new(&opts.ffmpeg)
-        .args(&args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::null())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| {
-            problem(
-                "ffmpeg-missing",
-                format!("cannot run ffmpeg ({}): {e}", opts.ffmpeg.display()),
-            )
-            .with_hint(FFMPEG_HINT)
-        })?;
-    let stderr_tail = drain(&mut child);
-    let mut stdin = child.stdin.take().expect("stdin is piped");
+    // Bitmaps decoded once, shared by every render thread.
+    let images = &video::bitmaps(session)?;
+    let registry = session.registry();
+    let draw = |painter: &mut Painter, compiled: &Compiled<'_>, f: u32| {
+        let overlay = Overlay {
+            caption: if opts.burn_captions {
+                video::caption_at(cue_list, f, fps)
+            } else {
+                None
+            },
+            watermark: opts.watermark,
+        };
+        painter.draw(compiled, registry, f, overlay, images)
+    };
+
+    let mut palette = None;
+    let mut sink = if format.takes_ffmpeg() {
+        let args = ffmpeg_args(opts, format, fps, &tracks, &tmp);
+        let mut child = Command::new(&opts.ffmpeg)
+            .args(&args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| {
+                problem(
+                    "ffmpeg-missing",
+                    format!("cannot run ffmpeg ({}): {e}", opts.ffmpeg.display()),
+                )
+                .with_hint(FFMPEG_HINT)
+            })?;
+        Sink::Ffmpeg {
+            tail: drain(&mut child),
+            stdin: child.stdin.take().expect("stdin is piped"),
+            child,
+        }
+    } else {
+        let (Ok(width), Ok(height)) = (u16::try_from(w), u16::try_from(h)) else {
+            return Err(problem("usage", format!("{w}x{h} is too large for a GIF")));
+        };
+        let colours = gif_palette(session, &draw, (w, h), shots, threads)?;
+        let file = File::create(&tmp)
+            .map_err(|e| problem("io", format!("cannot write {}: {e}", opts.out.display())))?;
+        let writer = gif::Writer::new(
+            BufWriter::new(file),
+            (width, height),
+            opts.gif_fps,
+            &colours,
+        )
+        .map_err(gif_problem)?;
+        palette = Some(colours);
+        Sink::Gif(writer)
+    };
+    let (draw, palette) = (&draw, palette.as_ref());
 
     // Workers run at most this many pictures ahead of the writer.
     let window_size = threads * 2;
@@ -548,8 +689,6 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
     ));
     let cancel = AtomicBool::new(false);
     let (tx, rx) = sync_channel::<(usize, Result<Vec<u8>, Problem>)>(window_size);
-    // Bitmaps decoded once, shared by every render thread.
-    let images = &video::bitmaps(session)?;
 
     let mut write_error: Option<Problem> = None;
     let mut last_report = Instant::now();
@@ -566,9 +705,8 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
                         return;
                     }
                 };
-                let registry = session.registry();
                 // This thread's canvas, kept from picture to picture.
-                let mut painter = match video::Painter::new(w, h) {
+                let mut painter = match Painter::new(w, h) {
                     Ok(painter) => painter,
                     Err(p) => {
                         let _ = tx.send((0, Err(p)));
@@ -591,23 +729,11 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
                         state.next += 1;
                         state.next - 1
                     };
-                    let f = shots[index].0;
-                    let overlay = Overlay {
-                        caption: if opts.burn_captions {
-                            video::caption_at(cue_list, f, fps)
-                        } else {
-                            None
-                        },
-                        watermark: opts.watermark,
-                    };
-                    let result = painter
-                        .draw(&compiled, registry, f, overlay, images)
-                        .map(|()| {
-                            if format.takes_yuv() {
-                                painter.yuv420().to_vec()
-                            } else {
-                                painter.rgba().to_vec()
-                            }
+                    let result =
+                        draw(&mut painter, &compiled, shots[index].0).map(|()| match palette {
+                            Some(palette) => palette.indexed(painter.rgba()),
+                            None if format.takes_yuv() => painter.yuv420().to_vec(),
+                            None => painter.rgba().to_vec(),
                         });
                     if tx.send((index, result)).is_err() {
                         return;
@@ -617,7 +743,7 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
         }
         drop(tx);
 
-        // The writer: pictures to ffmpeg strictly in order, each for as
+        // The writer: pictures strictly in order, each for as
         // many frames as it shows.
         let mut pending: BTreeMap<usize, Vec<u8>> = BTreeMap::new();
         let mut next_to_write = 0;
@@ -636,23 +762,20 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
             }
             while let Some(bytes) = pending.remove(&next_to_write) {
                 for _ in 0..shots[next_to_write].1 {
-                    if let Err(e) = stdin.write_all(&bytes) {
-                        write_error = Some(problem(
-                            "ffmpeg",
-                            format!("ffmpeg stopped reading frames: {e}"),
-                        ));
+                    if let Err(p) = sink.write(&bytes) {
+                        write_error = Some(p);
                         break 'pictures;
                     }
                     done += 1;
                     match opts.progress {
-                        Progress::Json if done.is_multiple_of(10) || done == total => {
-                            eprintln!("{{\"progress\":{{\"done\":{done},\"total\":{total}}}}}");
+                        Progress::Json if done.is_multiple_of(10) || done == to_write => {
+                            eprintln!("{{\"progress\":{{\"done\":{done},\"total\":{to_write}}}}}");
                         }
                         Progress::Human
-                            if last_report.elapsed().as_millis() >= 150 || done == total =>
+                            if last_report.elapsed().as_millis() >= 150 || done == to_write =>
                         {
                             let rate = f64::from(done) / started.elapsed().as_secs_f64().max(1e-9);
-                            eprint!("\rexporting frame {done}/{total} ({rate:.0} frames/s)   ");
+                            eprint!("\rexporting frame {done}/{to_write} ({rate:.0} frames/s)   ");
                             last_report = Instant::now();
                         }
                         _ => {}
@@ -680,24 +803,9 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
         eprintln!();
     }
 
-    drop(stdin); // end of input: ffmpeg finishes the file
-    if let Some(p) = write_error {
-        let _ = child.kill();
-        let _ = child.wait();
-        let tail = stderr_tail.join().unwrap_or_default();
+    if let Err(p) = sink.finish(write_error) {
         let _ = std::fs::remove_file(&tmp);
-        return Err(with_tail(p, &tail));
-    }
-    let status = child
-        .wait()
-        .map_err(|e| problem("ffmpeg", format!("waiting for ffmpeg: {e}")))?;
-    let tail = stderr_tail.join().unwrap_or_default();
-    if !status.success() {
-        let _ = std::fs::remove_file(&tmp);
-        return Err(with_tail(
-            problem("ffmpeg", format!("ffmpeg failed ({status})")),
-            &tail,
-        ));
+        return Err(p);
     }
     std::fs::rename(&tmp, &opts.out)
         .map_err(|e| problem("io", format!("cannot write {}: {e}", opts.out.display())))?;

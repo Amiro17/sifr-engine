@@ -67,3 +67,42 @@ fn types_draws_figures() {
     assert_eq!(std::fs::read_dir(&folder).expect("the folder").count(), 1);
     std::fs::remove_dir_all(&folder).expect("clean up");
 }
+
+/// The first thing a new user runs: no scene to write, no ffmpeg to find.
+#[test]
+fn the_demo_needs_nothing_and_never_replaces_your_work() {
+    let dir = std::env::temp_dir().join(format!("sifr-demo-{}", std::process::id()));
+    std::fs::create_dir(&dir).expect("a folder");
+    let demo = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_sifr"))
+            .args(args)
+            .current_dir(&dir)
+            .env("PATH", "")
+            .output()
+            .expect("sifr runs")
+    };
+    std::fs::write(dir.join("demo.json"), "mine").expect("an edit");
+    let refused = demo(&["demo", "--json"]);
+    assert_eq!(refused.status.code(), Some(2));
+    let told: serde_json::Value = serde_json::from_slice(&refused.stdout).expect("JSON");
+    assert_eq!(told["problem"]["code"], "exists");
+    let mine = std::fs::read_to_string(dir.join("demo.json")).expect("it");
+    assert_eq!(mine, "mine");
+
+    let scene = concat!(env!("CARGO_MANIFEST_DIR"), "/src/demo.json");
+    assert!(sifr(&["lint", scene]).status.success(), "a clean layout");
+    // Where it was made before, it is made again.
+    std::fs::copy(scene, dir.join("demo.json")).expect("the scene");
+    let made = demo(&["demo", "--no-open"]);
+    let said = String::from_utf8_lossy(&made.stderr);
+    assert!(made.status.success(), "{said}");
+    let gif = std::fs::File::open(dir.join("demo.gif")).expect("the GIF");
+    let mut decoder = gif::DecodeOptions::new().read_info(gif).expect("a GIF");
+    let (mut length, mut pictures) = (0, 0);
+    while let Some(frame) = decoder.read_next_frame().expect("a picture") {
+        length += u32::from(frame.delay);
+        pictures += 1;
+    }
+    assert_eq!((length, pictures), (600, 150));
+    std::fs::remove_dir_all(dir).expect("cleared");
+}

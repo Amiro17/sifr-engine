@@ -1,0 +1,74 @@
+# Ready-made downloads of the sifr command.
+#
+# Started by hand (Actions > Release > Run workflow) it builds and tries every
+# download and publishes nothing: they are the run's artifacts. A tag such as
+# v0.1.0 does the same, then puts them in a draft release, which only a person
+# publishes.
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { name: macos-arm64, os: macos-latest, target: aarch64-apple-darwin }
+          - { name: macos-x64, os: macos-latest, target: x86_64-apple-darwin }
+          - { name: linux-x64, os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rust-docs --target ${{ matrix.target }} && rustup default stable
+      # On Windows and Linux the C library goes in, so it starts on any
+      # version of them. macOS always brings its own. (Not musl on Linux: with
+      # several threads its memory allocator made the demo several times slower.)
+      - run: cargo build --locked --release -p sifr-cli --target ${{ matrix.target }}
+        env:
+          RUSTFLAGS: ${{ !contains(matrix.target, 'apple') && '-C target-feature=+crt-static' || '' }}
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+      - run: python3 tools/package.py ${{ matrix.name }} --target ${{ matrix.target }} --out dist
+      - name: Install it as a new user, then make the first animation
+        run: python3 tools/try_install.py ${{ matrix.name }} dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - run: python3 tools/package.py --sums dist --tag "$TAG"
+        env:
+          TAG: ${{ github.ref_name }}
+      - run: gh release create "$TAG" --draft --verify-tag --title "Sifr $TAG" --generate-notes dist/*
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

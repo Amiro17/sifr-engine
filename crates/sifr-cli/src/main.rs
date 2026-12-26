@@ -24,7 +24,9 @@ macro_rules! println {
 }
 
 mod assets;
+mod demo;
 mod export;
+mod gif;
 mod mcp;
 mod raster;
 mod studio;
@@ -36,7 +38,7 @@ const STARTER_SCENE: &str = include_str!("../../../examples/parabola.json");
     name = "sifr",
     version,
     about = "Turn a scene written in JSON into an animation.",
-    after_help = "Start here:\n  sifr new                   write scene.json, a scene to start from\n  sifr export scene.json     make scene.mp4\n  sifr <command> --help      everything a command can do\n\nFrame specs: 130 (frame), 2.5s (seconds), b2 (beat start), b2+30 (frames into a beat), b2@0.5 (fraction of a beat), end.\nAuthoring guide: AGENTS.md at the repository root."
+    after_help = "Start here:\n  sifr demo                  make a first animation and open it\n  sifr new                   write scene.json, a scene to start from\n  sifr export scene.json     make scene.mp4\n  sifr <command> --help      everything a command can do\n\nFrame specs: 130 (frame), 2.5s (seconds), b2 (beat start), b2+30 (frames into a beat), b2@0.5 (fraction of a beat), end.\nAuthoring guide: AGENTS.md at the repository root."
 )]
 struct Cli {
     /// Print machine-readable JSON on stdout, including problems.
@@ -48,6 +50,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Make a first animation right away: demo.json and demo.gif.
+    Demo(demo::Demo),
     /// Write a starter scene to a new file (scene.json by default).
     New {
         #[arg(default_value = "scene.json")]
@@ -56,10 +60,10 @@ enum Command {
         #[arg(long)]
         force: bool,
     },
-    /// Make the video: .mp4, .webm, .mov or .gif (needs ffmpeg).
+    /// Make the video: .mp4, .webm or .mov (these need ffmpeg), or .gif.
     ///
     /// The output extension picks the format: .mp4 (H.264), .webm (VP9),
-    /// .mov (ProRes 422 HQ) or .gif. Frames render in parallel; audio tracks
+    /// .mov (ProRes 422 HQ) or .gif, which needs no ffmpeg. Frames render in parallel; audio tracks
     /// are mixed in.
     Export {
         scene: PathBuf,
@@ -80,7 +84,7 @@ enum Command {
         #[arg(long)]
         crf: Option<u32>,
         /// Frame rate for GIF output (GIF timing is in 1/100 s).
-        #[arg(long, default_value_t = 25)]
+        #[arg(long, default_value_t = 25, value_parser = clap::value_parser!(u32).range(1..=100))]
         gif_fps: u32,
         /// Render threads; 0 uses every core.
         #[arg(long, default_value_t = 0)]
@@ -395,9 +399,20 @@ fn print_json(value: &impl serde::Serialize) {
     );
 }
 
+/// A path as it is typed in a shell.
+fn shell_word(path: &Path) -> String {
+    let shown = path.display().to_string();
+    if shown.contains(' ') {
+        format!("\"{shown}\"")
+    } else {
+        shown
+    }
+}
+
 fn run(cli: &Cli) -> Result<ExitCode, Failure> {
     match &cli.command {
         Command::Studio(studio) => return studio.run(cli.json),
+        Command::Demo(demo) => demo.run(cli.json)?,
         Command::Check { scene } => {
             let session = load(scene)?;
             // A file it draws that cannot be used is a problem too.
@@ -978,13 +993,7 @@ fn run(cli: &Cli) -> Result<ExitCode, Failure> {
                 print_json(&json!({ "ok": true, "written": path }));
             } else {
                 println!("wrote {}", path.display());
-                let shown = path.display().to_string();
-                let arg = if shown.contains(' ') {
-                    format!("\"{shown}\"")
-                } else {
-                    shown
-                };
-                eprintln!("next: sifr export {arg}");
+                eprintln!("next: sifr export {}", shell_word(path));
             }
         }
     }
@@ -1150,7 +1159,7 @@ mod tests {
         let mut cli = Cli::command();
         cli.build();
         let names: Vec<_> = cli.get_subcommands().map(|c| c.get_name()).collect();
-        assert_eq!(names[..3], ["new", "export", "studio"]);
+        assert_eq!(names[..4], ["demo", "new", "export", "studio"]);
         for command in cli.get_subcommands() {
             let about = command.get_about().expect("a description").to_string();
             assert!(about.len() <= 72, "{}: {about}", command.get_name());

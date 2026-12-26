@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "fps": 50,
+  "description": "A flat sheet ripples and settles again. Change the function, the colours or the camera, and make it again.",
+  "params": [
+    { "id": "height", "value": 0 },
+    { "id": "time", "value": 0 }
+  ],
+  "nodes": [
+    { "id": "camera", "type": "view3d", "props": { "pos": [0, -0.35], "scale": 0.78, "yaw": 20, "pitch": 34, "distance": 24 } },
+    { "id": "sheet", "type": "surface", "props": {
+        "view": "camera",
+        "fn": { "expr": "height * exp(-sqrt(x^2 + y^2) / 5) * cos(2 * sqrt(x^2 + y^2) - time)" },
+        "xRange": [-5, 5], "yRange": [-5, 5], "resolution": [44, 44],
+        "colors": "#1d3f8f, #2a9fd6, #f3e9c6, #e2ae4a" } },
+    { "id": "formula", "type": "math", "props": { "src": "z = e^{-r/5} \\cos(2r - t)", "pos": [0, 3.6], "size": 0.65 } }
+  ],
+  "beats": [
+    { "id": "ripple", "name": "A sheet ripples", "frames": 300, "clips": [
+        { "id": "c1", "type": "create", "node": "formula", "style": "write", "offset": 10, "frames": 60 },
+        { "id": "c2", "type": "tween", "target": "height", "to": 1.2, "frames": 110 },
+        { "id": "c3", "type": "tween", "target": "height", "to": 0, "offset": 210, "frames": 90 },
+        { "id": "c4", "type": "tween", "target": "time", "to": 18.85, "ease": "linear" },
+        { "id": "c5", "type": "tween", "target": "camera.yaw", "to": 110, "ease": "linear" },
+        { "id": "c6", "type": "exit", "node": "formula", "offset": 265, "frames": 30 } ] }
+  ]
+}

@@ -61,12 +61,15 @@ fn probe(file: &Path, entries: &str) -> String {
 
 /// Frame `n` of a video as packed RGB.
 fn frame_rgb(file: &Path, n: u32) -> Vec<u8> {
+    // A GIF holds a still picture once, for as long as it shows.
+    let gif = file.extension().is_some_and(|ext| ext == "gif");
+    let by_frame = if gif { "fps=30," } else { "" };
     let out = Command::new("ffmpeg")
         .args(["-v", "error", "-i"])
         .arg(file)
         .args([
             "-vf",
-            &format!("select=eq(n\\,{n})"),
+            &format!("{by_frame}select=eq(n\\,{n})"),
             "-vframes",
             "1",
             "-f",
