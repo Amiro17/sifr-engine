@@ -134,6 +134,10 @@ Sifr comes with a graphical editor: a canvas to drag things on, a timeline,
 an inspector for every property and a dialog to add new objects. It runs in
 your browser, from your computer, and saves to the scene file.
 
+<p align="center">
+  <img src="docs/editor.png" width="860" alt="The Sifr editor: the scene's objects on the left, the canvas with a secant line on a curve in the middle, the selected graph's function and settings on the right, and the timeline below">
+</p>
+
 It needs a few tools besides Rust: [Node.js 24](https://nodejs.org/), the
 WebAssembly target and the matching `wasm-bindgen`. Install them once.
 

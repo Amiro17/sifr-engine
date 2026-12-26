@@ -12,7 +12,11 @@ use sifr_core::assets::AssetKind;
 /// `dir` (links followed). `Err` says why not.
 pub fn locate(dir: &Path, src: &str) -> Result<PathBuf, String> {
     let given = Path::new(src);
-    if given.is_absolute()
+    // `C:/...` is absolute on Windows and a plain name elsewhere: a scene
+    // gets the same answer on every system.
+    let drive = matches!(src.as_bytes(), [letter, b':', ..] if letter.is_ascii_alphabetic());
+    if drive
+        || given.is_absolute()
         || given
             .components()
             .any(|c| !matches!(c, Component::Normal(_) | Component::CurDir))

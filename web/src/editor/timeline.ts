@@ -171,7 +171,7 @@ export class Timeline {
         this.undoButton, this.redoButton, addBeat,
         h('span', { class: 'keys muted' }, 'Space play · ←/→ 5 s (Shift: frame) · [ ] step · Del delete · Ctrl+Z undo'),
       ),
-      this.track,
+      h('div', { class: 'track-scroll' }, this.track),
     );
 
     this.scrubbing(this.ruler);
