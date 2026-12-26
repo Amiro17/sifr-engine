@@ -1,21 +1,38 @@
 # Authoring Sifr scenes
 
-Work in a separate scene file. Run `cargo sifr new scratch/scene.json` once,
-then edit the JSON directly or use `cargo sifr set` and `cargo sifr apply`
-with `--write`. Without that flag these commands print the proposed change.
-Use `cargo sifr types --json` for current properties, names and defaults.
+The README says how to install `sifr`. In this checkout `cargo sifr` builds
+and runs it without installing.
 
-After each edit, run `cargo sifr check scratch/scene.json --json`, then
-`cargo sifr lint scratch/scene.json`. Inspect the image from
-`cargo sifr storyboard scratch/scene.json -o scratch/board.png` and render
+Work in a separate scene file. Run `sifr new scratch/scene.json` once (it
+writes a small example to replace), or start from an empty file, then edit the JSON directly or use `sifr set` and `sifr apply`
+with `--write`. Without that flag these commands print the proposed change.
+Use `sifr types --json` for current properties, names and defaults, or
+`sifr types dot plot` for just those types.
+
+After each edit, run `sifr check scratch/scene.json --json`, then
+`sifr lint scratch/scene.json`. Inspect the image from
+`sifr storyboard scratch/scene.json -o scratch/board.png` and render
 key frames where elements move. Check label clearance, clipping and holds.
-Use `cargo sifr info scratch/scene.json` to see the timeline and
-`cargo sifr eval scratch/scene.json -f end -p dot.pos` to check a value.
+Use `sifr info scratch/scene.json` to see the timeline and
+`sifr eval scratch/scene.json -f end -p dot.pos` to check a value.
+A scene without sound needs nothing special: `sifr export scratch/scene.json`.
 Keep file references relative to the scene and inside its directory.
+
+`lint` judges frame 0 and the last frame of every beat (or `--frames`), so
+it does not see things that touch while they move. Its codes:
+
+- `offscreen`, `clipped`: a node is outside the frame, or cut off by its edge;
+- `overlap`: two formulas or labels cover each other;
+- `crossing`: an opaque line or outline runs through a formula or label;
+- `small-text`: a formula or label is too small to read;
+- `orphan`: a node attached to another is shown while that one is not;
+- `under-caption`: something is drawn where a caption shows.
+
+The storyboard shows what lint cannot: always look at it.
 
 ## The editor
 
-`cargo sifr studio scratch/scene.json` opens the scene in a graphical editor
+`sifr studio scratch/scene.json` opens the scene in a graphical editor
 in the browser. It and you share the file: its edits are saved at once, and
 yours (by hand, `set` or `apply`) appear in the open page. If an outside save
 leaves the file invalid, the editor shows the problem and pauses editing
@@ -44,9 +61,9 @@ For an audio track called `vo`, a clip can start at `"cue": "vo.slope"`.
 Word timing is estimated. A delivery direction such as `{warmly}` affects
 expressive narration and stays out of the subtitles.
 
-Use `cargo sifr fit-audio scratch/scene.json --stretch --write` to fit beats
+Use `sifr fit-audio scratch/scene.json --stretch --write` to fit beats
 to available audio, then export with FFmpeg using
-`cargo sifr export scratch/scene.json --captions -o scratch/scene.mp4`.
+`sifr export scratch/scene.json --captions -o scratch/scene.mp4`.
 When audio is unavailable pass `--no-audio`.
 
 ## Document format
@@ -74,6 +91,8 @@ When audio is unavailable pass `--no-audio`.
 
 - **Ids** match `[A-Za-z_][A-Za-z0-9_]*` and are unique across the whole
   document: params, nodes, beats, clips and audio share one namespace.
+- **Names:** a beat takes an optional `name`, a few words saying what it
+  shows (`"name": "The slope grows"`). The editor lists the steps by it.
 - **Captions:** beats and audio tracks take an optional `caption`
   (subtitles). A beat shows its caption for the whole beat, and a track
   while it plays; see `sifr captions` and `sifr fit-audio`. In a track's

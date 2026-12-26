@@ -8,7 +8,7 @@
 //!   or I/O error.
 
 use std::fs;
-use std::io::{self, Read};
+use std::io::{self, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -16,6 +16,12 @@ use clap::{Parser, Subcommand};
 use serde_json::json;
 use sifr_core::session::Info;
 use sifr_core::{Problem, PropPath, Session};
+
+/// As the standard one, but it does not panic when the reader has gone.
+macro_rules! println {
+    () => { crate::say(format_args!("\n")) };
+    ($($arg:tt)*) => { crate::say(format_args!("{}\n", format_args!($($arg)*))) };
+}
 
 mod assets;
 mod export;
@@ -82,9 +88,10 @@ enum Command {
         /// Path to the ffmpeg executable (default: ffmpeg on PATH).
         #[arg(long)]
         ffmpeg: Option<PathBuf>,
-        /// Progress on stderr: human, json (one line per 10 frames) or none.
-        #[arg(long, default_value = "human")]
-        progress: String,
+        /// Progress on stderr: human, json (one line per 10 frames) or none
+        /// (default: human in a terminal, otherwise none).
+        #[arg(long)]
+        progress: Option<String>,
         /// Leave the audio tracks out.
         #[arg(long)]
         no_audio: bool,
@@ -192,7 +199,9 @@ enum Command {
     },
     /// List everything a scene can contain, with its properties.
     Types {
-        /// Also write a picture of every type into this folder, as
+        /// Only these types (`dot`, `plot`, ...).
+        names: Vec<String>,
+        /// Also write a picture of each type into this folder, as
         /// <type>.svg.
         #[arg(long, value_name = "FOLDER")]
         figures: Option<PathBuf>,
@@ -286,6 +295,18 @@ fn io_problem(what: &str, path: &Path, e: impl std::fmt::Display) -> Failure {
         "io",
         format!("{what} {}: {e}", path.display()),
     ))
+}
+
+/// Write to stdout. A reader that stopped early (`sifr types | head`) has
+/// what it wanted, so that ends the program quietly.
+fn say(text: std::fmt::Arguments) {
+    if let Err(e) = io::stdout().write_fmt(text) {
+        if e.kind() == io::ErrorKind::BrokenPipe {
+            std::process::exit(0);
+        }
+        eprintln!("cannot write the output: {e}");
+        std::process::exit(2);
+    }
 }
 
 fn main() -> ExitCode {
@@ -509,10 +530,11 @@ fn run(cli: &Cli) -> Result<ExitCode, Failure> {
             }
             .min(total);
             let out = out.clone().unwrap_or_else(|| scene.with_extension("mp4"));
-            let progress = match progress.as_str() {
-                "json" => export::Progress::Json,
-                "none" => export::Progress::None,
+            let progress = match progress.as_deref() {
+                Some("json") => export::Progress::Json,
+                Some("none") => export::Progress::None,
                 _ if cli.json => export::Progress::None,
+                None if !io::stderr().is_terminal() => export::Progress::None,
                 _ => export::Progress::Human,
             };
             let scene_dir = scene
@@ -783,7 +805,7 @@ fn run(cli: &Cli) -> Result<ExitCode, Failure> {
                     &json!({ "ok": true, "document": session.document(), "inverse": inverse }),
                 );
             } else {
-                print!("{doc}");
+                say(format_args!("{doc}"));
             }
         }
         Command::Set {
@@ -853,7 +875,7 @@ fn run(cli: &Cli) -> Result<ExitCode, Failure> {
                     &json!({ "ok": true, "frame": frame, "document": session.document(), "inverse": inverse }),
                 );
             } else {
-                print!("{doc}");
+                say(format_args!("{doc}"));
             }
         }
         Command::Mcp { root, ffmpeg } => {
@@ -865,9 +887,26 @@ fn run(cli: &Cli) -> Result<ExitCode, Failure> {
             )
             .map_err(Failure::Io)?;
         }
-        Command::Types { figures } => {
+        Command::Types { names, figures } => {
             let registry = sifr_core::Registry::builtin();
-            let types = registry.describe();
+            let mut types = registry.describe();
+            if !names.is_empty() {
+                let all: Vec<_> = types.iter().map(|t| t.name.clone()).collect();
+                let mut chosen = Vec::new();
+                for name in names {
+                    let Some(at) = all.iter().position(|n| n == name) else {
+                        return Err(Failure::Io(
+                            Problem::new(
+                                "unknown-node-type",
+                                format!("unknown node type `{name}`"),
+                            )
+                            .with_hint(format!("node types are: {}", all.join(", "))),
+                        ));
+                    };
+                    chosen.push(types[at].clone());
+                }
+                types = chosen;
+            }
             if let Some(folder) = figures {
                 fs::create_dir_all(folder).map_err(|e| io_problem("cannot create", folder, e))?;
                 for t in &types {
