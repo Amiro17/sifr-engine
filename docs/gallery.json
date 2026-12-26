@@ -1,0 +1,48 @@
+[
+  { "title": "Short loops", "scenes": [
+    { "scene": "gallery/ribbon", "title": "Möbius band", "shows": "A band with three half-twists has one face and one edge." },
+    { "scene": "gallery/calculus", "title": "Slope of sine", "shows": "The tangent's slope is the height of the cosine below it." },
+    { "scene": "gallery/attractor", "title": "Lorenz attractor", "shows": "Two paths of a chaotic system." },
+    { "scene": "gallery/pythagoras", "title": "Pythagoras", "shows": "Four triangles, moved around in a square." },
+    { "scene": "gallery/torus", "title": "Circles on a torus", "shows": "Tilted circles that stay on its surface." },
+    { "scene": "gallery/helix", "title": "Double helix", "shows": "A camera that circles two curves." },
+    { "scene": "gallery/flow", "title": "Two vortices", "shows": "Stream lines and particles." },
+    { "scene": "gallery/fourier", "title": "Fourier curve", "shows": "Three turning arrows draw seven petals." },
+    { "scene": "gallery/ripple", "title": "Meeting waves", "shows": "A surface written as a formula." },
+    { "scene": "gallery/icosahedron", "title": "Icosahedron", "shows": "The scene from the README." }
+  ] },
+  { "title": "Mathematics", "scenes": [
+    { "scene": "derivative/scene", "title": "Why the slope of x² is 2x", "shows": "A one-minute lesson timed to narration. Shown here without sound." },
+    { "scene": "parabola", "title": "Parabola", "shows": "The scene to start from: sifr new writes it." },
+    { "scene": "curves", "title": "Secant to tangent", "shows": "Lines that follow a graph." },
+    { "scene": "riemann", "title": "Riemann sums", "shows": "Rectangles that fill an area." },
+    { "scene": "algebra", "title": "Algebra", "shows": "Formulas that turn into each other." },
+    { "scene": "transform", "title": "Bending the plane", "shows": "A matrix, then a complex function." },
+    { "scene": "venn", "title": "Sets", "shows": "Overlap, union and difference." },
+    { "scene": "motion", "title": "Pendulum and chaos", "shows": "Differential equations solved as they are drawn." },
+    { "scene": "fields", "title": "Vector field", "shows": "Arrows, then flowing lines." }
+  ] },
+  { "title": "3D", "scenes": [
+    { "scene": "surface3d", "title": "Surface", "shows": "A moving surface and camera." },
+    { "scene": "space3d", "title": "Curve in space", "shows": "A point travels along a helix." },
+    { "scene": "solids", "title": "Solids", "shows": "Regular solids, and a cube that becomes a ball." },
+    { "scene": "mesh", "title": "Your own bodies", "shows": "Shapes made from points." },
+    { "scene": "linear3d", "title": "Stretching space", "shows": "One matrix moves everything." },
+    { "scene": "planes3d", "title": "Flat things in space", "shows": "A graph on a wall, a formula on a cube." }
+  ] },
+  { "title": "Building blocks", "scenes": [
+    { "scene": "shapes", "title": "Shapes", "shows": "Drawing, naming and morphing." },
+    { "scene": "graphs", "title": "Graphs", "shows": "Number lines, vectors and curves." },
+    { "scene": "groups", "title": "Groups and copies", "shows": "Many things moved as one." },
+    { "scene": "emphasis", "title": "Pointing at a part", "shows": "Boxes, circles and a spotlight on a formula." },
+    { "scene": "timing", "title": "Timing", "shows": "Clips placed by one another, and repeats." },
+    { "scene": "arrows", "title": "Arrows", "shows": "Heads, bows and eases." },
+    { "scene": "text", "title": "Text", "shows": "Markup, lists and four scripts." },
+    { "scene": "tables", "title": "Tables and code", "shows": "Filled in row by row." },
+    { "scene": "charts", "title": "Charts", "shows": "Bars that move, and a logarithmic scale." },
+    { "scene": "networks", "title": "Networks", "shows": "One graph in several layouts." },
+    { "scene": "files", "title": "Your own pictures", "shows": "SVG, PNG and JPEG files." },
+    { "scene": "magnifier", "title": "Magnifier", "shows": "A lens over a small detail." },
+    { "scene": "vertical", "title": "Vertical video", "shows": "A 9:16 scene for phones." }
+  ] }
+]

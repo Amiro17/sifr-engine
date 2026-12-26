@@ -1,0 +1,151 @@
+/* Sifr's look: ink, paper and one saffron accent. */
+@font-face {
+  font-family: 'Sifr Display';
+  src: url('lmroman10-italic.otf') format('opentype');
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --md-text-font: 'Segoe UI Variable Text', 'Segoe UI', 'SF Pro Text', system-ui, sans-serif;
+  --md-code-font: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+body[data-md-color-scheme='slate'][data-md-color-primary] {
+  --md-default-bg-color: #0d0e12;
+  --md-default-fg-color: #ece6d9;
+  --md-default-fg-color--light: #b5afa2;
+  --md-default-fg-color--lighter: #5b5851;
+  --md-default-fg-color--lightest: #24252b;
+  --md-primary-fg-color: #0d0e12;
+  --md-primary-bg-color: #ece6d9;
+  --md-accent-fg-color: #f0c670;
+  --md-accent-fg-color--transparent: #e2ae4a1c;
+  --md-typeset-a-color: #e2ae4a;
+  --md-code-bg-color: #15171d;
+  --md-code-fg-color: #ded8cb;
+  --md-footer-bg-color: #0a0b0e;
+  --md-footer-bg-color--dark: #0a0b0e;
+}
+
+body[data-md-color-scheme='default'][data-md-color-primary] {
+  --md-default-bg-color: #f8f5ee;
+  --md-default-fg-color: #1c1d22;
+  --md-default-fg-color--light: #55534d;
+  --md-primary-fg-color: #f8f5ee;
+  --md-primary-bg-color: #1c1d22;
+  --md-accent-fg-color: #a06a08;
+  --md-accent-fg-color--transparent: #a06a081c;
+  --md-typeset-a-color: #85590a;
+  --md-code-bg-color: #efeadf;
+  --md-code-fg-color: #2b2c31;
+}
+
+.md-typeset h1,
+.md-typeset h2 {
+  font-family: 'Sifr Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--md-default-fg-color);
+}
+.md-typeset h1 { font-size: 2.1rem; line-height: 1.15; }
+.md-typeset h2 { font-size: 1.45rem; margin-top: 2.2em; }
+
+/* A scene, over the text that makes it. */
+.md-typeset .scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.2em 0 0;
+  border-radius: 0.5rem;
+  background: #111317;
+}
+.md-typeset .scene + .highlight,
+.md-typeset p:has(> .scene) + .highlight { margin-top: 0.5rem; }
+.md-typeset .highlight.long pre > code { max-height: 24rem; overflow: auto; }
+
+video.scene[data-set] { cursor: pointer; }
+.md-typeset .scene:focus-visible { outline: 2px solid #e2ae4a; outline-offset: 3px; }
+
+/* The front page. */
+.md-content:has(.hero) { max-width: 44rem; margin-inline: auto; }
+.md-typeset .hero { text-align: center; padding: 1.5rem 0 0.5rem; }
+.md-typeset .hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 0.6rem 0; }
+.md-typeset .hero p { max-width: 34rem; margin-inline: auto; font-size: 0.9rem; }
+.md-typeset .hero-logo { width: 9rem; }
+[data-md-color-scheme='default'] .md-logo img,
+[data-md-color-scheme='default'] .md-typeset .hero-logo { filter: invert(1) hue-rotate(180deg); }
+.md-typeset .hero .md-button { margin: 0.3rem 0.2rem; border-radius: 2rem; }
+.md-typeset .hero .md-button--primary { background: #e2ae4a; border-color: #e2ae4a; color: #14120c; }
+[dir] .md-typeset .ways ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[dir] .md-typeset .ways li {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--md-code-bg-color);
+}
+.md-typeset .ways li p { margin: 0.2rem 0; }
+
+/* Every object as a tile. The pictures are drawn for a dark ground. */
+.md-typeset .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr));
+  gap: 0.6rem;
+}
+.md-typeset .tile {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0.5rem;
+  border-radius: 0.6rem;
+  background: var(--md-code-bg-color);
+  color: var(--md-default-fg-color);
+  font-size: 0.7rem;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.md-typeset .tile, .md-typeset .tile * { text-decoration: none; }
+.md-typeset .tile code { color: var(--md-default-fg-color--light); }
+.md-typeset td code { word-break: normal; }
+.md-typeset td:nth-child(3) code { white-space: nowrap; }
+.md-typeset .tile:hover { transform: translateY(-2px); }
+.md-typeset .tile img {
+  height: 5.6rem;
+  padding: 0.7rem;
+  object-fit: contain;
+  border-radius: 0.6rem 0.6rem 0 0;
+  background: #111317;
+  margin-bottom: 0.4rem;
+}
+.md-typeset .tile code { background: none; opacity: 0.7; }
+.md-typeset img.figure {
+  display: block;
+  height: 9rem;
+  max-width: 100%;
+  padding: 1rem 2rem;
+  object-fit: contain;
+  border-radius: 0.6rem;
+  background: #111317;
+}
+
+/* The gallery. */
+.md-typeset .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.4rem 1rem;
+}
+.md-typeset .cards figure { margin: 0; width: auto; max-width: none; }
+.md-typeset .cards .scene { margin: 0; aspect-ratio: 16 / 9; object-fit: contain; }
+.md-typeset .cards figcaption { max-width: none; margin: 0.4rem 0 0; font-style: normal; text-align: left; }
+.md-typeset .cards figcaption span { display: block; font-size: 0.68rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .tile { transition: none; }
+}

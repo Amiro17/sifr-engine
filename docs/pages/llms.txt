@@ -1,0 +1,17 @@
+# Sifr
+
+> An open-source engine that turns a scene written in JSON into an animation (MP4, WebM, MOV or GIF). Made for explaining mathematics and science. It runs on the user's own computer, without an account.
+
+To make an animation: install Sifr, write scene.json, run `sifr check scene.json --json` and `sifr lint scene.json`, look at the picture from `sifr storyboard scene.json -o board.png`, fix what you see, then run `sifr export scene.json`.
+
+Read the complete authoring guide first. It holds the scene format, every kind of clip, expressions, formulas and problem codes. `sifr types --json` lists every object with its properties.
+
+## Docs
+
+- [Complete authoring guide](llms-full.txt): everything needed to write scenes, in one file
+- [Install](guide/install/): Rust, FFmpeg and the sifr command
+- [Quickstart](guide/quickstart/): from an empty file to a video
+- [All objects](reference/objects/): every type with a picture, an example and its properties
+- [Commands](reference/commands/): the help of every command
+- [Work with an AI agent](guide/ai/): the MCP server
+- [Gallery](gallery/): finished scenes

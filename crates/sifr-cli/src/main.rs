@@ -191,7 +191,12 @@ enum Command {
         write: bool,
     },
     /// List everything a scene can contain, with its properties.
-    Types,
+    Types {
+        /// Also write a picture of every type into this folder, as
+        /// <type>.svg.
+        #[arg(long, value_name = "FOLDER")]
+        figures: Option<PathBuf>,
+    },
     /// List a scene's timeline, params, nodes and clips.
     Info { scene: PathBuf },
     /// Print the values at a frame, as JSON.
@@ -860,8 +865,17 @@ fn run(cli: &Cli) -> Result<ExitCode, Failure> {
             )
             .map_err(Failure::Io)?;
         }
-        Command::Types => {
-            let types = sifr_core::Registry::builtin().describe();
+        Command::Types { figures } => {
+            let registry = sifr_core::Registry::builtin();
+            let types = registry.describe();
+            if let Some(folder) = figures {
+                fs::create_dir_all(folder).map_err(|e| io_problem("cannot create", folder, e))?;
+                for t in &types {
+                    let path = folder.join(format!("{}.svg", t.name));
+                    let svg = sifr_core::catalogue::figure_svg(&registry, &t.name)?;
+                    fs::write(&path, svg).map_err(|e| io_problem("cannot write", &path, e))?;
+                }
+            }
             if cli.json {
                 print_json(&types);
             } else {

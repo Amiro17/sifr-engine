@@ -81,7 +81,7 @@ When audio is unavailable pass `--no-audio`.
   an expressive voice, never shown or counted (see Voiceover).
 - **Description:** an optional top-level `"description"`: what the video
   explains, in a sentence or two for its viewers (at most 5000
-  characters, else code `invalid`). The studio shows it where the video is
+  characters, else code `invalid`). It is shown where the video is
   published. Set it with the op `setDescription` (`null` clears it).
 - **Coordinates:** scene units, y up. The default camera shows 16 units
   across (x from -8 to 8) and 9 down at 16:9 (y from -4.5 to 4.5), centred
@@ -766,9 +766,7 @@ inside its folder (absolute paths, `..` and links leading out are refused).
       the param.
   - **Mode buttons:** **Orbit / Pan / Move** choose what a plain drag
     does; Shift and Ctrl switch while held. **Camera / World** choose what
-    the canvas looks through (see The world view). The dev editor has them
-    as words in its header; the studio as icons under the axes at the
-    canvas's upper right (see The world view).
+    the canvas looks through. They are in the editor's header.
   - **Refusals:** an axis that points at the camera, or a plane seen
     edge-on, is refused with `not-draggable`; turn the view or pick another
     lock.

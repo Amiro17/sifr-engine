@@ -43,6 +43,20 @@ jobs:
       - run: npm --prefix web run studio:package -- "$RUNNER_TEMP/studio"
       - run: npm --prefix web run studio:test -- "$RUNNER_TEMP/studio" ../target/release/sifr
 
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable build --locked --release -p sifr-cli
+      - run: python3 -m venv "$RUNNER_TEMP/docs" && "$RUNNER_TEMP/docs/bin/pip" install -r docs/requirements.txt
+      - name: Check and render every example, and build the site
+        run: '"$RUNNER_TEMP/docs/bin/python" docs/build.py'
+
   minimum-rust:
     runs-on: ubuntu-latest
     timeout-minutes: 20
