@@ -8,8 +8,8 @@
   "scripts": {
     "wasm": "node scripts/build-wasm.mjs",
     "typecheck": "tsc",
-    "studio:package": "node scripts/package-studio.mjs",
-    "studio:test": "node scripts/test-studio.mjs"
+    "editor:build": "node scripts/build-editor.mjs",
+    "editor:test": "node scripts/test-editor.mjs"
   },
   "engines": {
     "node": ">=24"

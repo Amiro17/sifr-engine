@@ -1,6 +1,6 @@
 """Pack a built sifr as a download, with the licences of everything in it.
 
-    python3 tools/package.py linux-x64 --target x86_64-unknown-linux-gnu --out dist
+    python3 tools/package.py linux-x64 --target x86_64-unknown-linux-gnu --editor editor --out dist
     python3 tools/package.py --sums dist --tag v0.1.0
 
 The first writes dist/sifr-linux-x64.tar.gz (a .zip for Windows). The second
@@ -30,6 +30,7 @@ README = """Sifr {version}
 Turns a scene written in JSON into an animation.
 
     sifr demo      make a first animation and open it
+    sifr studio    open the graphical editor
     sifr --help    everything else
 
 GIFs need nothing more. MP4, WebM and MOV need FFmpeg (https://ffmpeg.org).
@@ -51,21 +52,28 @@ def version() -> str:
     return tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["package"]["version"]
 
 
-def notices(target: str) -> str:
-    """The licence of every crate in the program, and of its fonts."""
+def crates(root: str, target: str) -> dict:
+    """Every crate that goes into `root` on `target`, itself included."""
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", target], cwd=ROOT))
     needs = {node["id"]: node["dependencies"] for node in metadata["resolve"]["nodes"]}
     packages = {package["id"]: package for package in metadata["packages"]}
-    todo = [i for i, package in packages.items() if package["name"] == "sifr-cli"]
-    used = set()
+    todo = [i for i, package in packages.items() if package["name"] == root]
+    used = {}
     while todo:
         i = todo.pop()
         if i not in used:
-            used.add(i)
+            used[i] = packages[i]
             todo += needs[i]
+    return used
+
+
+def notices(target: str, editor: Path) -> str:
+    """The licence of every crate in the program and in its editor's page,
+    and of the fonts."""
+    used = crates("sifr-cli", target) | crates("sifr-wasm", "wasm32-unknown-unknown")
     parts = ["Third-party notices for the sifr command"]
-    for package in sorted((packages[i] for i in used), key=lambda p: (p["name"], p["version"])):
+    for package in sorted(used.values(), key=lambda p: (p["name"], p["version"])):
         if not package["source"]:
             continue  # Sifr itself
         parts.append(f"{package['name']} {package['version']} ({package['license'] or 'see its licence file'})\n"
@@ -77,6 +85,7 @@ def notices(target: str) -> str:
         parts += [p.read_text(encoding="utf-8", errors="replace").strip() for p in texts]
     fonts = ROOT / "crates/sifr-core/fonts"
     parts += [f"{p.name}\n\n{p.read_text(encoding='utf-8').strip()}" for p in sorted(fonts.glob("*.txt"))]
+    parts += [p.read_text(encoding="utf-8").strip() for p in sorted((editor / "licenses").glob("*.md"))]
     if "linux" in target:
         # The C library is linked in.
         parts += [Path(p).read_text(encoding="utf-8", errors="replace").strip()
@@ -84,7 +93,7 @@ def notices(target: str) -> str:
     return f"\n\n{'-' * 72}\n\n".join(parts) + "\n"
 
 
-def pack(name: str, target: str, out: Path) -> Path:
+def pack(name: str, target: str, editor: Path, out: Path) -> Path:
     windows = name.startswith("windows")
     program = "sifr.exe" if windows else "sifr"
     metadata = json.loads(subprocess.check_output(
@@ -99,9 +108,12 @@ def pack(name: str, target: str, out: Path) -> Path:
         "README.txt": readme.encode(),
         "LICENSE": (ROOT / "LICENSE").read_bytes(),
         "LICENSING.md": (ROOT / "LICENSING.md").read_bytes(),
-        "THIRD-PARTY-NOTICES.txt": notices(target).encode(),
+        "THIRD-PARTY-NOTICES.txt": notices(target, editor).encode(),
         "COPYRIGHT-library.html": (Path(sysroot) / "share/doc/rust/COPYRIGHT-library.html").read_bytes(),
     }
+    page = (editor / "index.html").read_bytes()
+    if page not in files[program]:
+        raise SystemExit(f"{built} was built without this editor: set SIFR_EDITOR to {editor.resolve()}")
     out.mkdir(parents=True, exist_ok=True)
     archive = out / archive_name(name)
     if windows:
@@ -130,6 +142,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("name", nargs="?", choices=NAMES)
     parser.add_argument("--target", help="the Rust target it was built for")
+    parser.add_argument("--editor", type=Path, help="the editor's page it was built with (SIFR_EDITOR)")
     parser.add_argument("--out", type=Path, default=Path("dist"))
     parser.add_argument("--sums", type=Path, metavar="FOLDER", help="write SHA256SUMS for all downloads in it")
     parser.add_argument("--tag", help="refuse a tag that is not this version's")
@@ -138,7 +151,7 @@ if __name__ == "__main__":
         sys.exit(f"the tag is {args.tag}, but Cargo.toml says {version()}")
     if args.sums:
         sums(args.sums)
-    elif args.name and args.target:
-        print(pack(args.name, args.target, args.out))
+    elif args.name and args.target and args.editor:
+        print(pack(args.name, args.target, args.editor, args.out))
     else:
-        parser.error("give a name with --target, or --sums")
+        parser.error("give a name with --target and --editor, or --sums")

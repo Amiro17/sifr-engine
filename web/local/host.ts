@@ -1,4 +1,5 @@
-// The editor's file host, for the dev server (live.ts) and the built package (serve.ts).
+// The editor's file host in a checkout (live.ts). A downloaded `sifr` answers
+// the same requests itself (studio/host.rs in sifr-cli). Change both.
 // Every route operates on one file selected by the CLI and its companion assets.
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { randomUUID } from 'node:crypto';

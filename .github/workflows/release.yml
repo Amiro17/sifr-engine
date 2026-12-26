@@ -12,7 +12,29 @@ on:
 permissions:
   contents: read
 jobs:
+  # The graphical editor's page, the same in every download.
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown && rustup default stable
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm --prefix web ci
+      - run: cargo fetch --locked && npm --prefix web run editor:build -- ../editor
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: editor
+          path: editor
+          if-no-files-found: error
+
   build:
+    needs: editor
     strategy:
       fail-fast: false
       matrix:
@@ -33,15 +55,19 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --component rust-docs --target ${{ matrix.target }} && rustup default stable
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: editor
+          path: editor
       # On Windows and Linux the C library goes in, so it starts on any
       # version of them. macOS always brings its own. (Not musl on Linux: with
       # several threads its memory allocator made the demo several times slower.)
-      - run: cargo build --locked --release -p sifr-cli --target ${{ matrix.target }}
+      - run: SIFR_EDITOR="$PWD/editor" cargo build --locked --release -p sifr-cli --target ${{ matrix.target }}
         env:
           RUSTFLAGS: ${{ !contains(matrix.target, 'apple') && '-C target-feature=+crt-static' || '' }}
           CARGO_PROFILE_RELEASE_STRIP: symbols
-      - run: python3 tools/package.py ${{ matrix.name }} --target ${{ matrix.target }} --out dist
-      - name: Install it as a new user, then make the first animation
+      - run: python3 tools/package.py ${{ matrix.name }} --target ${{ matrix.target }} --editor editor --out dist
+      - name: Install it as a new user, then make the first animation and open the editor
         run: python3 tools/try_install.py ${{ matrix.name }} dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -63,6 +89,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
+          pattern: "*-*"
           merge-multiple: true
       - run: python3 tools/package.py --sums dist --tag "$TAG"
         env:

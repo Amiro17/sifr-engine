@@ -1,22 +1,23 @@
-// End-to-end test of the packaged file server. No Vite or hosted services.
+// End-to-end test of the editor inside a built `sifr`: no Vite, no hosted
+// services, and no Node.js but for this script.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 
-const [bundle, binary] = process.argv.slice(2);
-if (!bundle || !binary) throw new Error('Provide the studio directory and path to the sifr executable.');
+const [binary] = process.argv.slice(2);
+if (!binary) throw new Error('Provide the path of a sifr built with SIFR_EDITOR.');
 const dir = await mkdtemp(join(tmpdir(), 'sifr local '));
 const scene = join(dir, 'example scene.json');
 const example = await readFile(new URL('../../examples/parabola.json', import.meta.url), 'utf8');
 
 async function test(view) {
-  const child = spawn(process.execPath, [
-    resolve(bundle, 'serve.mjs'), '--scene', scene, '--sifr', resolve(binary), '--no-open', '--json', '--port', '0',
+  const child = spawn(resolve(binary), [
+    '--json', 'studio', scene, '--no-open', '--port', '0',
     ...(view ? ['--view'] : []),
   ], { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true });
   const done = once(child, 'close');
@@ -50,7 +51,7 @@ async function test(view) {
     for (const [, path] of html.matchAll(/(?:src|href)="\/(assets\/[^"]+)"/g)) {
       assert.equal((await fetch(url + path)).status, 200);
     }
-    for (const path of ['api/me', 'src/main.ts', 'serve.mjs', 'projects', 'p/test', 'assets/secret.js']) {
+    for (const path of ['api/me', 'src/main.ts', 'licenses/vite.md', 'projects', 'p/test', 'assets/secret.js']) {
       assert.equal((await fetch(url + path)).status, 404);
     }
     assert.equal((await api('scene', 'GET', undefined, { Origin: 'https://example.com' })).status, 403);
@@ -83,6 +84,12 @@ async function test(view) {
     await writeFile(scene, example);
     await next((event) => event.text === example);
     assert.equal((await api('export', 'POST', { format: 'bad' })).status, 400);
+    assert.equal((await api('export', 'DELETE')).status, 409);
+    assert.equal((await api('export', 'POST', { format: 'gif', size: '1920x1080' })).status, 202);
+    assert.equal((await api('export', 'POST', { format: 'gif' })).status, 409);
+    assert.equal((await api('export', 'DELETE')).status, 200);
+    assert.equal((await next((event) => event.state === 'failed')).problem.code, 'cancelled');
+    assert.deepEqual((await readdir(dir)).sort(), ['example scene.json', 'files']);
     assert.equal((await api('export', 'POST', { format: 'mp4', size: '160x90' })).status, 202);
     const result = await next((event) => ['done', 'failed'].includes(event.state));
     assert.equal(result.state, 'done', JSON.stringify(result.problem));

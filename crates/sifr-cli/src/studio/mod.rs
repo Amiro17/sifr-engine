@@ -1,6 +1,9 @@
-//! Launch the graphical editor (web/) in the foreground: the built package
-//! beside the executable, or the source checkout that built it. Building the
-//! CLI never needs Node or the editor's files.
+//! `sifr studio`: the graphical editor (web/), in the browser. A downloaded
+//! `sifr` holds the editor's page and serves it itself (host.rs). One built
+//! from a source checkout without it runs the checkout's editor with Node.js,
+//! so building the CLI never needs Node or the editor's files.
+
+mod host;
 
 use std::env;
 use std::fs;
@@ -8,6 +11,7 @@ use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf, absolute};
 use std::process::{Command, ExitCode};
 
+use serde_json::json;
 use sifr_core::{Problem, Session};
 
 use crate::{Failure, STARTER_SCENE, io_problem, read};
@@ -30,6 +34,9 @@ pub(super) struct Studio {
 
 impl Studio {
     pub(super) fn run(&self, json: bool) -> Result<ExitCode, Failure> {
+        if host::built_in() {
+            return self.serve(json);
+        }
         let exe =
             env::current_exe().map_err(|e| io_problem("cannot locate", Path::new("sifr"), e))?;
         let mut command = launcher(&exe)?;
@@ -64,22 +71,41 @@ impl Studio {
                 .unwrap_or(2),
         ))
     }
+
+    /// With the page this program holds.
+    fn serve(&self, json: bool) -> Result<ExitCode, Failure> {
+        let scene =
+            absolute(&self.scene).map_err(|e| io_problem("cannot resolve", &self.scene, e))?;
+        prepare_scene(&scene, self.view)?;
+        host::serve(&scene, !self.view, self.port, |url| {
+            if json {
+                println!(
+                    "{}",
+                    json!({ "ok": true, "url": url, "scene": scene, "editable": !self.view })
+                );
+            } else {
+                eprintln!(
+                    "Sifr Studio · {}\n{url}\nPress Ctrl+C to stop.",
+                    scene.display()
+                );
+            }
+            if !self.no_open && !crate::demo::open(url, None) {
+                eprintln!("Open {url} in your browser.");
+            }
+        })
+        .map_err(|e| {
+            Failure::Io(
+                Problem::new("io", format!("cannot start the editor: {e}"))
+                    .with_hint("another program may use that port: leave out --port"),
+            )
+        })?;
+        Ok(ExitCode::SUCCESS)
+    }
 }
 
-/// Only look beside the executable and in the checkout that built it. A
-/// scene directory may be untrusted and must never supply the script.
+/// Only the checkout that built this program. A scene directory may be
+/// untrusted and must never supply the script.
 fn launcher(exe: &Path) -> Result<Command, Failure> {
-    let app = exe.with_file_name("studio");
-    let server = app.join("serve.mjs");
-    let mut node = Command::new("node");
-    if server.is_file() {
-        let runtime = app.join(if cfg!(windows) { "node.exe" } else { "node" });
-        if runtime.is_file() {
-            node = Command::new(runtime);
-        }
-        node.arg(server);
-        return Ok(node);
-    }
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(2)
@@ -87,13 +113,14 @@ fn launcher(exe: &Path) -> Result<Command, Failure> {
     if exe.starts_with(repo.join("target")) || cargo_installed(exe) {
         let script = repo.join("web/scripts/studio.mjs");
         if script.is_file() {
+            let mut node = Command::new("node");
             node.arg(script);
             return Ok(node);
         }
     }
     Err(Failure::Io(
-        Problem::new("studio-missing", "local Studio is not installed")
-            .with_hint("install sifr from a source checkout (cargo install --path crates/sifr-cli), or place a built studio folder next to sifr (web/local/README.md)"),
+        Problem::new("studio-missing", "this sifr was built without the editor")
+            .with_hint("install the ready-made one: https://engine.sifrstudio.app/guide/install/"),
     ))
 }
 
@@ -172,20 +199,13 @@ mod tests {
     }
 
     #[test]
-    fn standalone_cli_finds_only_its_adjacent_studio_package() {
-        let dir = workdir("package");
-        let exe = dir.join("sifr");
-        assert!(matches!(launcher(&exe), Err(Failure::Io(p)) if p.code == "studio-missing"));
-        let app = dir.join("studio");
-        fs::create_dir(&app).unwrap();
-        let script = app.join("serve.mjs");
-        fs::write(&script, "").unwrap();
-        let launch = launcher(&exe).ok().unwrap();
-        assert_eq!(launch.get_program(), "node");
-        assert_eq!(launch.get_args().next(), Some(script.as_os_str()));
-        let runtime = app.join(if cfg!(windows) { "node.exe" } else { "node" });
-        fs::write(&runtime, "").unwrap();
-        assert_eq!(launcher(&exe).ok().unwrap().get_program(), runtime);
+    fn a_copy_elsewhere_never_runs_a_script_it_finds() {
+        let dir = workdir("copy");
+        fs::create_dir(dir.join("studio")).unwrap();
+        fs::write(dir.join("studio/serve.mjs"), "").unwrap();
+        assert!(
+            matches!(launcher(&dir.join("sifr")), Err(Failure::Io(p)) if p.code == "studio-missing")
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 }

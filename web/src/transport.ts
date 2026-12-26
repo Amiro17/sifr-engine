@@ -3,7 +3,7 @@
 // the file are pushed to the page:
 //
 // - in a source checkout, over Vite's HMR socket (local/live.ts);
-// - in the built package, as server-sent events (local/serve.ts).
+// - in a downloaded `sifr`, as server-sent events (studio/host.rs).
 //
 // A save carries the text it was based on and is refused with 409 (and the
 // current text) if the scene changed meanwhile. A page served some other way

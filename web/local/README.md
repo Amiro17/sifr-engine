@@ -20,34 +20,28 @@ the open page. After changing Rust code, start it again.
 
 - `index.html`, `../src/main.ts` and `../src/editor/`: the page and its panels.
 - `host.ts`: the file host: reading, saving, pictures and exports.
+  A downloaded `sifr` has the same in Rust (`studio/host.rs` in `sifr-cli`).
 - `live.ts` and `vite.config.ts`: that host in a checkout, on Vite.
-- `serve.ts`: that host in the built package, on Node.js alone.
 - `../src/host.ts` and `../src/transport.ts`: what a page that embeds the
   editor may add or replace.
 
-## Build the package
+## Put it into `sifr`
 
-The package is a folder named `studio` that sits next to the `sifr`
-executable and needs only Node.js 24 to run. Building it also needs the
-`rust-docs` component, for the standard library's notices. Choose a new
-folder for each build. The two npm scripts take paths from `web/`.
+A downloaded `sifr` holds the editor and serves it itself, without Node.js.
+To build one, choose a new folder for the page and give its full path in
+`SIFR_EDITOR`. The two npm scripts take paths from `web/`.
 
 ```sh
 cargo fetch --locked
-cargo build --locked --release -p sifr-cli
 npm --prefix web run wasm
 npm --prefix web run typecheck
-npm --prefix web run studio:package -- ../scratch/preview/studio
-npm --prefix web run studio:test -- ../scratch/preview/studio ../target/release/sifr
+npm --prefix web run editor:build -- ../target/editor
+SIFR_EDITOR="$PWD/target/editor" cargo build --locked --release -p sifr-cli
+npm --prefix web run editor:test -- ../target/release/sifr
 ```
 
-On Windows use `../target/release/sifr.exe`. The builder runs Cargo offline
-and keeps this computer's paths out of the WebAssembly. The test checks local
-file changes, conflicts, pictures, an MP4 export and read-only access in a
-temporary folder.
-
-The package holds the editor, its server, the engine for the browser,
-`THIRD-PARTY-NOTICES.txt` and `COPYRIGHT-library.html`. Keep both notices in
-it. Whoever passes it on must also offer its source, as the
-repository's license asks. Node.js, the `sifr` executable and FFmpeg are not
-in it.
+On Windows use `../target/release/sifr.exe`, and in PowerShell set the folder
+with `$env:SIFR_EDITOR = "$PWD\target\editor"` first. The builder runs Cargo
+offline and keeps this computer's paths out of the WebAssembly. The test
+checks local file changes, conflicts, pictures, stopping an export, an MP4
+export (with FFmpeg) and read-only access in a temporary folder.

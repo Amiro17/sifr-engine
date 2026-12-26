@@ -38,10 +38,11 @@ jobs:
         with:
           node-version: 24
       - run: npm --prefix web ci
-      - run: cargo fetch --locked && cargo build --locked --release -p sifr-cli && npm --prefix web run wasm
+      - run: cargo fetch --locked && npm --prefix web run wasm
       - run: npm --prefix web run typecheck
-      - run: npm --prefix web run studio:package -- "$RUNNER_TEMP/studio"
-      - run: npm --prefix web run studio:test -- "$RUNNER_TEMP/studio" ../target/release/sifr
+      - run: npm --prefix web run editor:build -- "$RUNNER_TEMP/editor"
+      - run: SIFR_EDITOR="$RUNNER_TEMP/editor" cargo build --locked --release -p sifr-cli
+      - run: npm --prefix web run editor:test -- ../target/release/sifr
 
   docs:
     runs-on: ubuntu-latest

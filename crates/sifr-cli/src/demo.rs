@@ -1,6 +1,7 @@
 //! `sifr demo`: the first animation, with nothing to write and nothing else
 //! to install.
 
+use std::ffi::OsStr;
 use std::fs;
 use std::io::{self, IsTerminal};
 use std::path::{Path, PathBuf};
@@ -76,7 +77,9 @@ impl Demo {
                 watermark: false,
             },
         )?;
-        let opened = !json && !self.no_open && io::stdout().is_terminal() && open(&gif);
+        let opened = !json && !self.no_open && io::stdout().is_terminal()
+            // Preview shows a GIF's frames side by side; a browser plays it.
+            && std::path::absolute(&gif).is_ok_and(|path| open(path, Some("Safari")));
         if json {
             print_json(
                 &json!({ "ok": true, "scene": self.path, "written": gif, "report": report }),
@@ -102,24 +105,20 @@ next:
     }
 }
 
-/// Show the GIF in what this computer opens pictures with. Whether that
-/// works is not the demo's to say: the file is there.
-fn open(path: &Path) -> bool {
-    let Ok(path) = std::path::absolute(path) else {
-        return false;
-    };
+/// Open a file or an address in what this computer uses for it, or on macOS
+/// in `mac_app`. Whether that shows it is not known here.
+pub fn open(target: impl AsRef<OsStr>, mac_app: Option<&str>) -> bool {
     let mut opener = if cfg!(windows) {
         Command::new("explorer.exe")
     } else if cfg!(target_os = "macos") {
-        // Preview shows a GIF's frames side by side; a browser plays it.
         let mut open = Command::new("open");
-        open.args(["-a", "Safari"]);
+        open.args(mac_app.iter().flat_map(|app| ["-a", app]));
         open
     } else {
         Command::new("xdg-open")
     };
     opener
-        .arg(path)
+        .arg(target)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

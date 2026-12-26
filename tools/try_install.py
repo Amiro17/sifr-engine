@@ -1,10 +1,11 @@
-"""Install a packed download as a new user would, and make the first animation.
+"""Install a packed download as a new user would, and make the first animation
+and open the editor.
 
     python3 tools/try_install.py linux-x64 dist
 
 It serves the download on this computer, runs the real installer against it
-into a temporary folder, then runs `sifr demo` with an empty PATH: no FFmpeg,
-no compiler, nothing. It never touches your own PATH, except on a build
+into a temporary folder, then runs `sifr demo` and `sifr studio` with an empty
+PATH: no FFmpeg, no Node.js, no compiler, nothing. It never touches your own PATH, except on a build
 machine, where that is tried too.
 """
 
@@ -14,11 +15,13 @@ import http.server
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 import threading
 import time
+import urllib.request
 
 from package import NAMES, archive_name, sums, version
 
@@ -51,6 +54,32 @@ def install(name: str, address: str, work: Path, home: Path, **more) -> tuple[su
         done = run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script], env, cwd=work)
         return done, home / "a folder/sifr/sifr.exe"
     return run(["sh", "-c", f"curl -fsSL {address}/install.sh | sh"], env, cwd=work), home / ".sifr/sifr"
+
+
+def try_editor(program: Path, scene: Path, env: dict) -> None:
+    editor = subprocess.Popen([program, "--json", "studio", scene, "--no-open", "--port", "0"],
+                              env=env, stdout=subprocess.PIPE, text=True)
+    try:
+        url = json.loads(editor.stdout.readline())["url"]
+
+        def get(path: str, **kwargs) -> bytes:
+            with urllib.request.urlopen(urllib.request.Request(url + path, **kwargs), timeout=60) as reply:
+                return reply.read()
+
+        files = re.findall(r'(?:src|href)="/(assets/[^"]+)"', get("").decode())
+        assert files and all(get(file) for file in files), "the editor's page is not whole"
+        assert json.loads(get("__sifr/scene"))["text"] == scene.read_text(encoding="utf-8")
+        gif = scene.with_suffix(".gif")
+        gif.unlink()
+        get("__sifr/export", data=b'{"format": "gif", "size": "320x180"}')
+        end = time.monotonic() + 60
+        while not gif.exists():
+            assert time.monotonic() < end, "the editor made no GIF"
+            time.sleep(0.1)
+        print("The editor opens and makes a GIF", flush=True)
+    finally:
+        editor.kill()
+        editor.wait()
 
 
 def try_install(name: str, dist: Path) -> None:
@@ -94,6 +123,9 @@ def try_install(name: str, dist: Path) -> None:
         report = json.loads(made.stdout)
         assert (first / report["written"]).read_bytes()[:6] == b"GIF89a"
         print(f"The first animation took {time.monotonic() - start:.1f} s", flush=True)
+
+        # The editor opens, holds that scene, and makes a GIF of it.
+        try_editor(program, first / "demo.json", bare)
 
         # A damaged download changes nothing.
         (web / "SHA256SUMS").write_text(f"{'0' * 64}  {archive_name(name)}\n")
