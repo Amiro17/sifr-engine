@@ -1,5 +1,7 @@
 # Install
 
+This installs the open-source engine on your computer. If you don't want to install anything, [Sifr Studio](https://sifrstudio.app) is the hosted version, in your browser.
+
 You need two things first:
 
 - [Rust 1.88 or newer](https://rustup.rs/), which builds Sifr;

@@ -40,6 +40,8 @@
 
 <p align="center"><em>Each animation is rendered by Sifr. Click one to open its scene file.</em></p>
 
+<p align="center">Don't want to install anything? <a href="https://sifrstudio.app">Sifr Studio</a> is the hosted version: it runs in your browser, with the AI included.</p>
+
 ## Made for AI agents
 
 Give this to an agent that can run commands on your computer:

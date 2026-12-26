@@ -102,4 +102,6 @@ It also speaks [MCP](guide/ai.md#in-an-app-that-speaks-mcp), so AI apps can use 
 
 Any frame can be drawn on its own: frame 500 does not need frames 1 to 499. That is what makes looking at a moment quick, for you and for an agent.
 
+Don't want to install anything? [Sifr Studio](https://sifrstudio.app) is the hosted version: it runs in your browser, with the AI included.
+
 Sifr is open source under the AGPL, and you may sell the videos you make with it. [Read the licence notes](https://github.com/Amiro17/sifr-engine/blob/main/LICENSING.md).
