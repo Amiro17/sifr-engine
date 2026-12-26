@@ -145,7 +145,7 @@ pub fn audio_seconds(ffmpeg: &Path, path: &Path) -> Result<f64, Problem> {
                 "ffmpeg-missing",
                 format!("cannot run ffmpeg ({}): {e}", ffmpeg.display()),
             )
-            .with_hint("install ffmpeg and put it on PATH, or pass --ffmpeg <path>")
+            .with_hint(FFMPEG_HINT)
         })?;
     if !output.status.success() {
         let message = String::from_utf8_lossy(&output.stderr);
@@ -364,6 +364,15 @@ fn ffmpeg_args(
     args
 }
 
+/// How to get ffmpeg on this system.
+const FFMPEG_HINT: &str = if cfg!(windows) {
+    "install it with `winget install Gyan.FFmpeg` and open a new terminal, or pass --ffmpeg <path>"
+} else if cfg!(target_os = "macos") {
+    "install it with `brew install ffmpeg`, or pass --ffmpeg <path>"
+} else {
+    "install it with your package manager (`sudo apt install ffmpeg`), or pass --ffmpeg <path>"
+};
+
 /// Keep the last lines ffmpeg printed, read on a thread of their own so a
 /// chatty ffmpeg can never block on a full pipe.
 fn drain(child: &mut Child) -> std::thread::JoinHandle<Vec<String>> {
@@ -523,7 +532,7 @@ pub fn export(session: &Session, scene_dir: &Path, opts: &Options) -> Result<Rep
                 "ffmpeg-missing",
                 format!("cannot run ffmpeg ({}): {e}", opts.ffmpeg.display()),
             )
-            .with_hint("install ffmpeg and put it on PATH, or pass --ffmpeg <path>")
+            .with_hint(FFMPEG_HINT)
         })?;
     let stderr_tail = drain(&mut child);
     let mut stdin = child.stdin.take().expect("stdin is piped");

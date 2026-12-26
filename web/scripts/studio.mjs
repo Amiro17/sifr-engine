@@ -42,7 +42,7 @@ async function start() {
     throw new Error('Start local Studio with sifr studio [scene.json].');
   }
   const { createServer } = await import('vite').catch((err) => {
-    if (err.code === 'ERR_MODULE_NOT_FOUND') throw new Error('Install the editor\'s dependencies once with: npm --prefix web ci');
+    if (err.code === 'ERR_MODULE_NOT_FOUND') throw new Error(`Install the editor's dependencies once with: npm --prefix "${web}" ci`);
     throw err;
   });
   if (needsBuild()) {

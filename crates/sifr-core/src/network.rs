@@ -353,7 +353,7 @@ fn fit(raw: &[[f64; 2]], w: f64, h: f64, stretch: bool) -> Vec<[f64; 2]> {
         hi = [hi[0].max(p[0]), hi[1].max(p[1])];
     }
     let span = [hi[0] - lo[0], hi[1] - lo[1]];
-    let scale = |size: f64, span: f64| (span > 1e-12).then(|| size / span);
+    let scale = |size: f64, span: f64| (span > 1e-12).then_some(size / span);
     let (sx, sy) = (scale(w, span[0]), scale(h, span[1]));
     let (sx, sy) = if stretch {
         (sx.unwrap_or(0.0), sy.unwrap_or(0.0))

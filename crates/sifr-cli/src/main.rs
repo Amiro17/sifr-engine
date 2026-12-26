@@ -29,8 +29,8 @@ const STARTER_SCENE: &str = include_str!("../../../examples/parabola.json");
 #[command(
     name = "sifr",
     version,
-    about = "Check, inspect, render and edit Sifr scene documents.",
-    after_help = "Frame specs: 130 (frame), 2.5s (seconds), b2 (beat start), b2+30 (frames into a beat), b2@0.5 (fraction of a beat), end.\nAuthoring guide: AGENTS.md at the repository root."
+    about = "Turn a scene written in JSON into an animation.",
+    after_help = "Start here:\n  sifr new                   write scene.json, a scene to start from\n  sifr export scene.json     make scene.mp4\n  sifr <command> --help      everything a command can do\n\nFrame specs: 130 (frame), 2.5s (seconds), b2 (beat start), b2+30 (frames into a beat), b2@0.5 (fraction of a beat), end.\nAuthoring guide: AGENTS.md at the repository root."
 )]
 struct Cli {
     /// Print machine-readable JSON on stdout, including problems.
@@ -42,89 +42,19 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Validate a scene. Prints a summary, or the problem and a hint.
-    Check { scene: PathBuf },
-    /// Timeline, params, nodes and clips with their frame ranges.
-    Info { scene: PathBuf },
-    /// The resolved scene state at a frame, as JSON.
-    Eval {
-        scene: PathBuf,
-        /// Frame spec (see below).
-        #[arg(short, long, default_value = "0")]
-        frame: String,
-        /// Only this value: a param (`a`) or node property (`dot.pos`).
-        #[arg(short, long)]
-        prop: Option<String>,
-    },
-    /// Render one frame to PNG or SVG (chosen by the output extension).
-    Render {
-        scene: PathBuf,
-        #[arg(short, long, default_value = "0")]
-        frame: String,
-        /// Output file; defaults to <scene>-<frame>.png next to the scene.
-        #[arg(short, long)]
-        out: Option<PathBuf>,
-        /// Pixel size as WIDTHxHEIGHT; default 1280x720, or the scene's
-        /// aspect with its shorter side 720.
-        #[arg(short, long)]
-        size: Option<String>,
-        /// Look into a 3D view from outside, as the editor's world view
-        /// does, with the video's camera drawn in it: a view's id (from a
-        /// little to the side of its camera), or a viewpoint as JSON
-        /// (`{"view", "yaw", "pitch", "target", "distance", "scale"}`).
-        /// With `--json`, the report gives the viewpoint drawn (`world`).
+    /// Write a starter scene to a new file (scene.json by default).
+    New {
+        #[arg(default_value = "scene.json")]
+        path: PathBuf,
+        /// Overwrite an existing file.
         #[arg(long)]
-        world: Option<String>,
+        force: bool,
     },
-    /// Render a grid of labelled frames to one PNG: the whole animation at
-    /// a glance. By default: the start, middle and end of every beat.
-    Storyboard {
-        scene: PathBuf,
-        /// Output file; defaults to <scene>-storyboard.png.
-        #[arg(short, long)]
-        out: Option<PathBuf>,
-        /// Comma-separated frame specs, e.g. `0,b2@0.5,end`.
-        #[arg(long, conflicts_with = "count")]
-        frames: Option<String>,
-        /// This many evenly spaced frames instead.
-        #[arg(long)]
-        count: Option<u32>,
-        /// Size of each tile as WIDTHxHEIGHT; default 480x270, or the
-        /// scene's aspect with its shorter side 270.
-        #[arg(short, long)]
-        size: Option<String>,
-        /// Tiles per row.
-        #[arg(long, default_value_t = 3)]
-        cols: u32,
-    },
-    /// Apply a transaction: a file, `-` for stdin, or inline JSON. Accepts
-    /// `{"ops": [...]}`, an array of ops, or one op. Prints the new scene,
-    /// or with --write saves it and prints the inverse transaction (undo).
-    Apply {
-        scene: PathBuf,
-        transaction: String,
-        /// Save the result back to the scene file.
-        #[arg(short, long)]
-        write: bool,
-    },
-    /// Set a param or node prop to a value as shown at a frame. Before any
-    /// tween on it, this edits the document value; after a tween, that
-    /// tween's end value; mid-tween it is refused. VALUE is JSON (`0.5`,
-    /// `[1, 2]`, `"red"`, `{"expr": "[a, a^2]"}`) or a bare word (`red`).
-    Set {
-        scene: PathBuf,
-        /// `a` (param) or `dot.pos` (node prop).
-        path: String,
-        value: String,
-        #[arg(short, long, default_value = "0")]
-        frame: String,
-        /// Save the result back to the scene file.
-        #[arg(short, long)]
-        write: bool,
-    },
-    /// Export the animation as video: .mp4 (H.264), .webm (VP9), .mov
-    /// (ProRes 422 HQ) or .gif, chosen by the output extension. Frames render
-    /// in parallel; audio tracks are mixed in. Needs ffmpeg.
+    /// Make the video: .mp4, .webm, .mov or .gif (needs ffmpeg).
+    ///
+    /// The output extension picks the format: .mp4 (H.264), .webm (VP9),
+    /// .mov (ProRes 422 HQ) or .gif. Frames render in parallel; audio tracks
+    /// are mixed in.
     Export {
         scene: PathBuf,
         /// Output file; defaults to <scene>.mp4 next to the scene.
@@ -168,7 +98,115 @@ enum Command {
         #[arg(long)]
         watermark: bool,
     },
-    /// Resize every beat with audio to last until its audio ends (plus
+    /// Edit a scene by hand, in the browser (needs Node.js 24).
+    Studio(studio::Studio),
+    /// Say whether a scene is valid, or what is wrong and how to fix it.
+    Check { scene: PathBuf },
+    /// Find layout mistakes: things cut off, overlapping or too small.
+    ///
+    /// Checks settled frames (frame 0 and the end of every beat): things off-screen or cut off, formulas or labels that overlap
+    /// or have a line through them, text too small to read at the export
+    /// size, and labels shown without what they label. Exits 1 if it finds
+    /// anything.
+    Lint {
+        scene: PathBuf,
+        /// Frames to check instead, as frame specs separated by commas.
+        #[arg(short, long)]
+        frames: Option<String>,
+        /// The export size to judge by, as WIDTHxHEIGHT; default the
+        /// export's (1920x1080, or the scene's aspect).
+        #[arg(short, long)]
+        size: Option<String>,
+    },
+    /// Draw one frame as a picture (.png or .svg).
+    Render {
+        scene: PathBuf,
+        #[arg(short, long, default_value = "0")]
+        frame: String,
+        /// Output file; defaults to <scene>-<frame>.png next to the scene.
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+        /// Pixel size as WIDTHxHEIGHT; default 1280x720, or the scene's
+        /// aspect with its shorter side 720.
+        #[arg(short, long)]
+        size: Option<String>,
+        /// Look into a 3D view from outside, as the editor's world view
+        /// does, with the video's camera drawn in it: a view's id (from a
+        /// little to the side of its camera), or a viewpoint as JSON
+        /// (`{"view", "yaw", "pitch", "target", "distance", "scale"}`).
+        /// With `--json`, the report gives the viewpoint drawn (`world`).
+        #[arg(long)]
+        world: Option<String>,
+    },
+    /// Draw the whole animation at a glance, as one picture.
+    ///
+    /// A grid of labelled frames in one PNG. By default: the start, middle
+    /// and end of every beat.
+    Storyboard {
+        scene: PathBuf,
+        /// Output file; defaults to <scene>-storyboard.png.
+        #[arg(short, long)]
+        out: Option<PathBuf>,
+        /// Comma-separated frame specs, e.g. `0,b2@0.5,end`.
+        #[arg(long, conflicts_with = "count")]
+        frames: Option<String>,
+        /// This many evenly spaced frames instead.
+        #[arg(long)]
+        count: Option<u32>,
+        /// Size of each tile as WIDTHxHEIGHT; default 480x270, or the
+        /// scene's aspect with its shorter side 270.
+        #[arg(short, long)]
+        size: Option<String>,
+        /// Tiles per row.
+        #[arg(long, default_value_t = 3)]
+        cols: u32,
+    },
+    /// Change one value in a scene.
+    ///
+    /// Sets a param or node prop as shown at a frame. Before any
+    /// tween on it, this edits the document value; after a tween, that
+    /// tween's end value; mid-tween it is refused. VALUE is JSON (`0.5`,
+    /// `[1, 2]`, `"red"`, `{"expr": "[a, a^2]"}`) or a bare word (`red`).
+    Set {
+        scene: PathBuf,
+        /// `a` (param) or `dot.pos` (node prop).
+        path: String,
+        value: String,
+        #[arg(short, long, default_value = "0")]
+        frame: String,
+        /// Save the result back to the scene file.
+        #[arg(short, long)]
+        write: bool,
+    },
+    /// Apply edit operations to a scene.
+    ///
+    /// The transaction is a file, `-` for stdin, or inline JSON. Accepts
+    /// `{"ops": [...]}`, an array of ops, or one op. Prints the new scene,
+    /// or with --write saves it and prints the inverse transaction (undo).
+    Apply {
+        scene: PathBuf,
+        transaction: String,
+        /// Save the result back to the scene file.
+        #[arg(short, long)]
+        write: bool,
+    },
+    /// List everything a scene can contain, with its properties.
+    Types,
+    /// List a scene's timeline, params, nodes and clips.
+    Info { scene: PathBuf },
+    /// Print the values at a frame, as JSON.
+    Eval {
+        scene: PathBuf,
+        /// Frame spec (see below).
+        #[arg(short, long, default_value = "0")]
+        frame: String,
+        /// Only this value: a param (`a`) or node property (`dot.pos`).
+        #[arg(short, long)]
+        prop: Option<String>,
+    },
+    /// Fit the beats to the length of their audio.
+    ///
+    /// Resizes every beat with audio to last until its audio ends (plus
     /// --pad seconds), measuring the files with ffmpeg. Prints the inverse
     /// transaction with --write, like apply.
     FitAudio {
@@ -190,7 +228,7 @@ enum Command {
         #[arg(long)]
         ffmpeg: Option<PathBuf>,
     },
-    /// Write the scene's captions (beat and audio captions) as .srt or .vtt.
+    /// Write the scene's captions as .srt or .vtt.
     Captions {
         scene: PathBuf,
         /// Output file: .srt or .vtt.
@@ -200,7 +238,9 @@ enum Command {
         #[arg(long)]
         ffmpeg: Option<PathBuf>,
     },
-    /// What each audio track's narration says: its caption without cue
+    /// Print the text of the narration.
+    ///
+    /// What each audio track says: its caption without cue
     /// brackets or delivery directions, with the file it should be spoken
     /// into (relative to the scene). With --json, also `directed` (the
     /// directions as audio tags, for expressive voices), `directions`, and
@@ -208,10 +248,10 @@ enum Command {
     /// line in time order, beats' own captions included) and the scene's
     /// `description`. Useful for voice synthesis and published transcripts.
     Narration { scene: PathBuf },
-    /// Open a scene in the graphical editor, in the browser (needs Node.js 24).
-    Studio(studio::Studio),
-    /// Serve the Model Context Protocol on stdio, so AI clients can author,
-    /// render and export scenes. Files are limited to the root folder.
+    /// Let an AI app work on scenes (a Model Context Protocol server).
+    ///
+    /// Speaks over stdio, so AI clients can author, render and export
+    /// scenes. Files are limited to the root folder.
     Mcp {
         /// Folder the tools may read and write (default: the current folder).
         #[arg(long)]
@@ -219,30 +259,6 @@ enum Command {
         /// Path to the ffmpeg executable for the export tool.
         #[arg(long)]
         ffmpeg: Option<PathBuf>,
-    },
-    /// Check the layout at settled frames (frame 0 and the end of every
-    /// beat): things off-screen or cut off, formulas or labels that overlap
-    /// or have a line through them, text too small to read at the export
-    /// size, and labels shown without what they label. Exits 1 if it finds
-    /// anything.
-    Lint {
-        scene: PathBuf,
-        /// Frames to check instead, as frame specs separated by commas.
-        #[arg(short, long)]
-        frames: Option<String>,
-        /// The export size to judge by, as WIDTHxHEIGHT; default the
-        /// export's (1920x1080, or the scene's aspect).
-        #[arg(short, long)]
-        size: Option<String>,
-    },
-    /// Every node type and property, with types, defaults and help.
-    Types,
-    /// Write a starter scene (the parabola example) to a new file.
-    New {
-        path: PathBuf,
-        /// Overwrite an existing file.
-        #[arg(long)]
-        force: bool,
     },
 }
 
@@ -909,6 +925,13 @@ fn run(cli: &Cli) -> Result<ExitCode, Failure> {
                 print_json(&json!({ "ok": true, "written": path }));
             } else {
                 println!("wrote {}", path.display());
+                let shown = path.display().to_string();
+                let arg = if shown.contains(' ') {
+                    format!("\"{shown}\"")
+                } else {
+                    shown
+                };
+                eprintln!("next: sifr export {arg}");
             }
         }
     }
@@ -1062,4 +1085,30 @@ fn scene_dir_of(scene: &Path) -> &Path {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn help_starts_with_everyday_commands_and_one_line_each() {
+        let mut cli = Cli::command();
+        cli.build();
+        let names: Vec<_> = cli.get_subcommands().map(|c| c.get_name()).collect();
+        assert_eq!(names[..3], ["new", "export", "studio"]);
+        for command in cli.get_subcommands() {
+            let about = command.get_about().expect("a description").to_string();
+            assert!(about.len() <= 72, "{}: {about}", command.get_name());
+        }
+    }
+
+    #[test]
+    fn new_writes_scene_json_by_default() {
+        let cli = Cli::try_parse_from(["sifr", "new"]).unwrap();
+        assert!(
+            matches!(cli.command, Command::New { path, .. } if path == Path::new("scene.json"))
+        );
+    }
 }

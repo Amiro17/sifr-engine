@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="#your-first-3d-animation"><strong>Quickstart</strong></a> ·
+  <a href="#from-json-to-mp4"><strong>Quickstart</strong></a> ·
   <a href="examples/gallery/">Gallery</a> ·
   <a href="AGENTS.md#document-format">Scene reference</a> ·
   <a href="#edit-it-by-hand">Editor</a> ·
@@ -37,19 +37,18 @@
 
 <p align="center"><em>Each animation is rendered by Sifr. Click one to open its scene file.</em></p>
 
-## Your first 3D animation
+## From JSON to MP4
 
-Install [Rust 1.88 or newer](https://rustup.rs/) and open a terminal at the
-repository root. This command builds the CLI and renders the first frame of
-[a rotating icosahedron](examples/gallery/icosahedron.json).
+**1. Install it, once.** You need [Rust 1.88 or newer](https://rustup.rs/)
+and [FFmpeg](https://ffmpeg.org/download.html), which writes the video file.
 
 ```sh
-cargo sifr render examples/gallery/icosahedron.json -f 0 -o orbit.png
+git clone https://github.com/Amiro17/sifr-engine
+cd sifr-engine
+cargo install --path crates/sifr-cli --locked
 ```
 
-Here’s the entire scene. The solid stays still while the camera turns 360°
-in six seconds. Change `"icosahedron"` to `"dodecahedron"` to swap twenty
-triangular faces for twelve pentagons.
+**2. Write a scene.** Save this as `scene.json`:
 
 ```json
 {
@@ -67,18 +66,36 @@ triangular faces for twelve pentagons.
 }
 ```
 
-With [FFmpeg](https://ffmpeg.org/download.html) on your `PATH`, export the loop.
+**3. Make the video.**
 
 ```sh
-cargo run --release --locked -p sifr-cli -- export examples/gallery/icosahedron.json -s 512x512 -o orbit.gif
+sifr export scene.json
 ```
+
+That writes `scene.mp4`: an icosahedron, seen by a camera that circles it
+in six seconds.
 
 <p align="center">
   <a href="examples/gallery/icosahedron.json"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/gallery/icosahedron.png"><img src="docs/gallery/icosahedron.gif" alt="A blue icosahedron rotating against a dark background" width="240"></picture></a>
 </p>
 
-The extension selects GIF, MP4, WebM or ProRes MOV. For example, replace
-`orbit.gif` with `orbit.mp4` to make a video.
+Now change `"icosahedron"` to `"dodecahedron"` and export again. For a GIF
+instead of a video, name the file: `sifr export scene.json -o scene.gif`.
+
+### The commands you need
+
+| To | Run |
+| --- | --- |
+| start from an example | `sifr new` |
+| make the video | `sifr export scene.json` |
+| find out what is wrong with a scene | `sifr check scene.json` |
+| see the whole animation as one picture | `sifr storyboard scene.json` |
+| edit by hand, in the browser | `sifr studio scene.json` ([set it up once](#edit-it-by-hand)) |
+
+`sifr --help` lists the rest, and `sifr export --help` shows every option of
+one command. FFmpeg is one command away on most systems: `winget install
+Gyan.FFmpeg` on Windows, `brew install ffmpeg` on macOS, `sudo apt install
+ffmpeg` on Ubuntu.
 
 ## Animate a relationship
 
@@ -94,18 +111,18 @@ Create a working copy and render the midpoint of the second beat.
 A beat is a section of the timeline. `b2@0.5` jumps straight to its midpoint.
 
 ```sh
-cargo sifr new scratch/scene.json
-cargo sifr check scratch/scene.json
-cargo sifr render scratch/scene.json -f b2@0.5 -o scratch/frame.png
+sifr new scratch/scene.json
+sifr check scratch/scene.json
+sifr render scratch/scene.json -f b2@0.5 -o scratch/frame.png
 ```
 
 Change the final value of `a` and check where the dot lands.
 
 ```sh
-cargo sifr set scratch/scene.json a 1.5 --frame end --write
-cargo sifr eval scratch/scene.json -f end -p dot.pos
-cargo sifr lint scratch/scene.json
-cargo sifr storyboard scratch/scene.json -o scratch/board.png
+sifr set scratch/scene.json a 1.5 --frame end --write
+sifr eval scratch/scene.json -f end -p dot.pos
+sifr lint scratch/scene.json
+sifr storyboard scratch/scene.json -o scratch/board.png
 ```
 
 The result is `[1.5, 2.25]`. Open `scratch/board.png` to see the beginning,
@@ -129,7 +146,7 @@ npm --prefix web ci
 Then open a scene. A new file starts with the parabola.
 
 ```sh
-cargo sifr studio scratch/scene.json
+sifr studio scratch/scene.json
 ```
 
 The first start builds the editor's engine, which takes a few minutes.
@@ -148,7 +165,7 @@ editor as a folder that sits beside the `sifr` executable, see
 | Refine an approximation | [Riemann sums](examples/riemann.json) | Increase the final rectangle count. |
 | Time a lesson to speech | [The derivative](examples/derivative/scene.json) | Add narration files or export silently with `--no-audio`. |
 
-Browse [all examples](examples/) or run `cargo sifr types --json` for the
+Browse [all examples](examples/) or run `sifr types --json` for the
 available nodes, their properties and defaults.
 
 ## Work with an AI agent
@@ -158,16 +175,15 @@ server. An agent can inspect a scene, edit it, check the layout, and see
 the frames it rendered. The [authoring guide](AGENTS.md) explains the
 document format, expressions, cameras and timeline.
 
-Build the CLI once and start the server with the scene folder you created above.
+Start the server with the scene folder you created above.
 
 ```sh
-cargo build --release --locked -p sifr-cli
-target/release/sifr mcp --root scratch
+sifr mcp --root scratch
 ```
 
-For an MCP client, set the command to the absolute path of
-`target/release/sifr` (`sifr.exe` on Windows). Pass `mcp`, `--root` and the
-absolute path of your scene folder as three arguments. The server uses
+For an MCP client, set the command to `sifr` (or its absolute path, if the
+client does not find it). Pass `mcp`, `--root` and the absolute path of your
+scene folder as three arguments. The server uses
 standard input and output and can read and write files in that folder.
 
 Try asking your agent to make and verify a change.
@@ -183,6 +199,9 @@ cargo test --locked --workspace
 cargo fmt --all --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 ```
+
+While changing the code, `cargo sifr <command>` builds and runs the CLI from
+the checkout without installing it. That build is slower at making videos.
 
 Video tests use `ffmpeg` and `ffprobe` when available.
 

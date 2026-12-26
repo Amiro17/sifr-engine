@@ -84,7 +84,7 @@ fn launcher(exe: &Path) -> Result<Command, Failure> {
         .ancestors()
         .nth(2)
         .unwrap();
-    if exe.starts_with(repo.join("target")) {
+    if exe.starts_with(repo.join("target")) || cargo_installed(exe) {
         let script = repo.join("web/scripts/studio.mjs");
         if script.is_file() {
             node.arg(script);
@@ -93,8 +93,17 @@ fn launcher(exe: &Path) -> Result<Command, Failure> {
     }
     Err(Failure::Io(
         Problem::new("studio-missing", "local Studio is not installed")
-            .with_hint("run it from a source checkout (cargo sifr studio), or place a built studio folder next to sifr (web/local/README.md)"),
+            .with_hint("install sifr from a source checkout (cargo install --path crates/sifr-cli), or place a built studio folder next to sifr (web/local/README.md)"),
     ))
+}
+
+/// Whether `cargo install` put this executable where it is: it was then built
+/// on this computer, from the checkout it remembers.
+fn cargo_installed(exe: &Path) -> bool {
+    env::var_os("CARGO_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::home_dir().map(|home| home.join(".cargo")))
+        .is_some_and(|home| exe.parent() == Some(home.join("bin").as_path()))
 }
 
 fn prepare_scene(path: &Path, view: bool) -> Result<(), Failure> {
