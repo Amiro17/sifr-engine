@@ -6,17 +6,19 @@
 </p>
 
 <p align="center">
-  <strong>A Rust engine for mathematical animation in 2D and 3D.</strong><br>
-  Describe a scene in JSON. Render any frame directly, from the command line or through an AI agent.
+  <strong>The AI-native animation engine.</strong><br>
+  Your AI agent writes a scene as JSON, looks at the frames, fixes what it sees and exports the video.<br>
+  Math, graphs and 3D, drawn by a Rust engine on your own computer.
 </p>
 
 <p align="center">
+  <a href="#made-for-ai-agents"><strong>Use it with AI</strong></a> ·
   <a href="#from-json-to-mp4"><strong>Quickstart</strong></a> ·
   <a href="https://engine.sifrstudio.app">Documentation</a> ·
   <a href="examples/gallery/">Gallery</a> ·
   <a href="AGENTS.md#document-format">Scene reference</a> ·
   <a href="#edit-it-by-hand">Editor</a> ·
-  <a href="#work-with-an-ai-agent">MCP</a> ·
+  <a href="#connect-it-over-mcp">MCP</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
@@ -37,6 +39,65 @@
 </p>
 
 <p align="center"><em>Each animation is rendered by Sifr. Click one to open its scene file.</em></p>
+
+## Made for AI agents
+
+Give this to an agent that can run commands on your computer:
+
+```text
+Install Sifr from https://github.com/Amiro17/sifr-engine (the README says how)
+and read its AGENTS.md. Then make scene.json: show why the area of a circle is
+pi r squared. Run sifr check and sifr lint, look at the picture from
+sifr storyboard, and fix what you see. Then export the video.
+```
+
+An agent can work with Sifr because it never has to guess:
+
+| The agent needs to | Sifr gives it |
+| --- | --- |
+| write a scene | one JSON file: data, not a program to debug |
+| know what exists | `sifr types --json`: every object, property and default |
+| understand a mistake | `sifr check --json`: the place, the reason and a hint |
+| find layout problems | `sifr lint --json`: text that overlaps, is cut off or too small |
+| see its work | `sifr storyboard` and `sifr render`: pictures of any moment |
+| change one thing | `sifr set` and `sifr apply`: checked edits that can be undone |
+| work beside you | `sifr studio`: its changes appear in your open editor |
+
+A misspelled property, for example, comes back as something it can act on:
+
+```text
+$ sifr check scene.json --json
+{"ok":false,"problem":{"at":"node `ball`","code":"unknown-prop",
+ "hint":"`circle` props are: axes, pos, radius, color, fill, width, ...",
+ "message":"node `ball`: node type `circle` has no property `radus`"}}
+```
+
+[AGENTS.md](AGENTS.md) is the complete guide to writing scenes, made for
+agents to read. The engine itself contains no AI and needs no API key: you
+bring the agent you like, or write the JSON yourself.
+
+### Connect it over MCP
+
+Sifr is also a [Model Context Protocol](https://modelcontextprotocol.io/)
+server, for AI apps that do not run commands. The agent gets tools to write,
+check, edit and export scenes, and the frames come back as images it can
+look at. Add it to your app, with the full path of your own folder:
+
+```text
+{
+  "mcpServers": {
+    "sifr": { "command": "sifr", "args": ["mcp", "--root", "/path/to/scenes"] }
+  }
+}
+```
+
+If the app does not find `sifr`, give its absolute path. The server uses
+standard input and output, and reads and writes only inside that folder.
+Then ask for a change and for proof:
+
+> Open scene.json. Add a tangent that follows the dot on the parabola.
+> Render the start, middle and end of its motion. Check that the line
+> touches the dot in all three frames.
 
 ## From JSON to MP4
 
@@ -172,30 +233,6 @@ editor as a folder that sits beside the `sifr` executable, see
 
 Browse [all examples](examples/) or run `sifr types --json` for the
 available nodes, their properties and defaults.
-
-## Work with an AI agent
-
-Sifr includes a [Model Context Protocol](https://modelcontextprotocol.io/)
-server. An agent can inspect a scene, edit it, check the layout, and see
-the frames it rendered. The [authoring guide](AGENTS.md) explains the
-document format, expressions, cameras and timeline.
-
-Start the server with the scene folder you created above.
-
-```sh
-sifr mcp --root scratch
-```
-
-For an MCP client, set the command to `sifr` (or its absolute path, if the
-client does not find it). Pass `mcp`, `--root` and the absolute path of your
-scene folder as three arguments. The server uses
-standard input and output and can read and write files in that folder.
-
-Try asking your agent to make and verify a change.
-
-> Open scene.json. Add a tangent that follows the dot on the parabola.
-> Render the start, middle and end of its motion. Check that the line
-> touches the dot in all three frames.
 
 ## Build and test
 

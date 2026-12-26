@@ -8,12 +8,12 @@ hide:
 
 ![Sifr](assets/sifr-dark.svg){ .hero-logo }
 
-# Animations that explain
+# The AI-native animation engine
 
-Write a scene as JSON. Get a video. Sifr draws graphs, formulas, shapes and 3D, moves them, and exports MP4, WebM, MOV or GIF.
+Your AI agent writes a scene as JSON, looks at the frames, fixes what it sees and exports the video. Graphs, formulas, shapes and 3D, on your own computer.
 
-[Make your first video](guide/quickstart.md){ .md-button .md-button--primary }
-[See the gallery](gallery.md){ .md-button }
+[Use it with your AI](guide/ai.md){ .md-button .md-button--primary }
+[Write it yourself](guide/quickstart.md){ .md-button }
 
 </div>
 
@@ -49,9 +49,34 @@ Write a scene as JSON. Get a video. Sifr draws graphs, formulas, shapes and 3D, 
 
 That is the whole file behind the video above it. One number, `a`, moves. The dot, the tangent and the slope follow it, because they are written in terms of `a`.
 
+## Made for AI agents
+
+Give this to an agent that can run commands on your computer:
+
+```text
+Install Sifr from https://github.com/Amiro17/sifr-engine (the README says how)
+and read its AGENTS.md. Then make scene.json: show why the area of a circle is
+pi r squared. Run sifr check and sifr lint, look at the picture from
+sifr storyboard, and fix what you see. Then export the video.
+```
+
+It never has to guess what it made:
+
+- **A scene is data, not a program.** One JSON file, easy to write, compare and change.
+- **It can see its work.** One command gives a picture of the whole animation, another gives any single frame.
+- **Mistakes come with a hint.** `sifr check` names the place, says what is wrong and often lists what is allowed.
+- **Layout is checked too.** `sifr lint` finds text that overlaps, is cut off or is too small.
+- **You can work together.** Open the scene in the editor, and the agent's changes appear while you watch.
+
+It also speaks [MCP](guide/ai.md#in-an-app-that-speaks-mcp), so AI apps can use it as a tool. The engine itself contains no AI and needs no account or API key: you bring the agent you like.
+
 ## Where to go
 
 <div class="ways" markdown>
+
+- **[Work with an AI agent](guide/ai.md)**
+
+    Let it write the scene, look at the frames and fix them.
 
 - **[Install Sifr](guide/install.md)**
 
@@ -73,17 +98,8 @@ That is the whole file behind the video above it. One number, `a`, moves. The do
 
     Drag things around and edit the timeline in your browser.
 
-- **[Work with an AI agent](guide/ai.md)**
-
-    Let it write the scene, look at the frames and fix them.
-
 </div>
 
-## Why it is built this way
-
-- **A scene is data, not a program.** You can read it, compare two versions, change it by hand, or have a tool write it.
-- **Any frame can be drawn on its own.** Frame 500 does not need frames 1 to 499, so looking at a moment is instant.
-- **Mistakes are explained.** `sifr check` names the place, says what is wrong and suggests what to write.
-- **It runs on your computer.** No account and no API key.
+Any frame can be drawn on its own: frame 500 does not need frames 1 to 499. That is what makes looking at a moment quick, for you and for an agent.
 
 Sifr is open source under the AGPL, and you may sell the videos you make with it. [Read the licence notes](https://github.com/Amiro17/sifr-engine/blob/main/LICENSING.md).

@@ -1,6 +1,6 @@
 # Sifr
 
-> An open-source engine that turns a scene written in JSON into an animation (MP4, WebM, MOV or GIF). Made for explaining mathematics and science. It runs on the user's own computer, without an account.
+> The AI-native animation engine: open source, and made so that an AI agent can write a scene, look at its frames, correct it and export the video. It turns a scene written in JSON into an animation (MP4, WebM, MOV or GIF). Made for explaining mathematics and science. It runs on the user's own computer, without an account.
 
 To make an animation: install Sifr, write scene.json, run `sifr check scene.json --json` and `sifr lint scene.json`, look at the picture from `sifr storyboard scene.json -o board.png`, fix what you see, then run `sifr export scene.json`.
 

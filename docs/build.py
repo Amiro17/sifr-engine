@@ -494,6 +494,20 @@ class Builder:
                         if not re.search(rf"(?<![\w-]){re.escape(option)}(?![\w-])", help_of[command]):
                             raise Stop(f"{path.name}: `{line}`: sifr {command} has no {option}")
 
+    def tools_exist(self) -> None:
+        """The MCP tools the AI guide lists are the ones the server has."""
+        ask = [{"id": 1, "method": "initialize", "params": {
+                    "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "docs", "version": "1"}}},
+               {"method": "notifications/initialized"}, {"id": 2, "method": "tools/list"}]
+        told = subprocess.run([self.sifr, "mcp", "--root", self.out], text=True, encoding="utf-8", capture_output=True,
+                              input="".join(json.dumps({"jsonrpc": "2.0", **a}) + "\n" for a in ask), timeout=60)
+        real = {t["name"] for line in told.stdout.splitlines()
+                for t in json.loads(line).get("result", {}).get("tools", [])}
+        page = (HERE / "pages/guide/ai.md").read_text(encoding="utf-8").split("| Tools | For |", 1)[1].split("\n\n", 1)[0]
+        listed = {n for row in page.splitlines() for n in re.findall(r"`(\w+)`", row.split("|")[1] if "|" in row else "")}
+        if listed != real:
+            raise Stop(f"guide/ai.md lists other MCP tools than sifr has: {sorted(listed ^ real)}")
+
     def links(self) -> None:
         """Every link, picture and video inside the site leads somewhere."""
         site = self.out / "site"
@@ -523,6 +537,7 @@ class Builder:
         for folder in (self.media, self.cache, self.out / "scenes", self.pages / "reference"):
             folder.mkdir(parents=True, exist_ok=True)
         self.commands_exist()
+        self.tools_exist()
         for path in sorted((HERE / "pages").rglob("*")):
             if path.suffix == ".md":
                 self.page(path)
