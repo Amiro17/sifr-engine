@@ -2,7 +2,7 @@
 [project]
 site_name = "Sifr"
 site_description = "Turn a scene written in JSON into an animation."
-site_url = "https://amiro17.github.io/sifr-engine/"
+site_url = "https://engine.sifrstudio.app/"
 copyright = "Sifr Engine, open source under the AGPL-3.0"
 docs_dir = "pages"
 site_dir = "site"

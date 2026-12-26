@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="#from-json-to-mp4"><strong>Quickstart</strong></a> ·
+  <a href="https://engine.sifrstudio.app">Documentation</a> ·
   <a href="examples/gallery/">Gallery</a> ·
   <a href="AGENTS.md#document-format">Scene reference</a> ·
   <a href="#edit-it-by-hand">Editor</a> ·
