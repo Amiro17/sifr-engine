@@ -14,7 +14,7 @@ Yes. The licence covers the program, and running it does not put your videos und
 
 ## Does it send anything over the internet?
 
-No. Making videos and editing work without a network, an account or a key. Installing downloads the source code and its building blocks.
+No. Making videos and editing work without a network, an account or a key. Only installing needs a download.
 
 ## My scene is not valid
 

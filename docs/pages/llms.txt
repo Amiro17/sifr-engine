@@ -9,7 +9,7 @@ Read the complete authoring guide first. It holds the scene format, every kind o
 ## Docs
 
 - [Complete authoring guide](llms-full.txt): everything needed to write scenes, in one file
-- [Install](guide/install/): Rust, FFmpeg and the sifr command
+- [Install](guide/install/): one line for Windows, macOS or Linux, and FFmpeg for MP4
 - [Quickstart](guide/quickstart/): from an empty file to a video
 - [All objects](reference/objects/): every type with a picture, an example and its properties
 - [Commands](reference/commands/): the help of every command

@@ -9,13 +9,13 @@ Sifr contains no AI itself. You bring the agent you like.
 If your agent can run commands on your computer, tell it something like this:
 
 ```text
-Install Sifr from https://github.com/Amiro17/sifr-engine (the README says how)
-and read its AGENTS.md. Then make scene.json: show why the area of a circle is
-pi r squared. Run sifr check and sifr lint, look at the picture from
-sifr storyboard, and fix what you see. Then export the video.
+Install Sifr (https://engine.sifrstudio.app/guide/install/) and read its guide,
+https://engine.sifrstudio.app/llms-full.txt. Then make scene.json: show why the
+area of a circle is pi r squared. Run sifr check and sifr lint, look at the
+picture from sifr storyboard, and fix what you see. Then export the video.
 ```
 
-If you have [installed Sifr](install.md) already, start from "read its AGENTS.md".
+If you have [installed Sifr](install.md) already, leave out the first sentence.
 
 `AGENTS.md` is the complete guide to writing scenes, made for agents. This site has it as [one text file](../llms-full.txt).
 

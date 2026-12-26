@@ -91,7 +91,9 @@ impl Demo {
                 "made from {scene} in {:.1} s{}
 
 next:
-  change {scene} in a text editor, then make it again:
+  change it by hand, in the editor in your browser:
+    sifr studio {scene}
+  or change {scene} in a text editor, then make it again:
     sifr export {scene} -o {gif}
   make a video (needs ffmpeg):
     sifr export {scene}

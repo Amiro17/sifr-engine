@@ -54,10 +54,10 @@ That is the whole file behind the video above it. One number, `a`, moves. The do
 Give this to an agent that can run commands on your computer:
 
 ```text
-Install Sifr from https://github.com/Amiro17/sifr-engine (the README says how)
-and read its AGENTS.md. Then make scene.json: show why the area of a circle is
-pi r squared. Run sifr check and sifr lint, look at the picture from
-sifr storyboard, and fix what you see. Then export the video.
+Install Sifr (https://engine.sifrstudio.app/guide/install/) and read its guide,
+https://engine.sifrstudio.app/llms-full.txt. Then make scene.json: show why the
+area of a circle is pi r squared. Run sifr check and sifr lint, look at the
+picture from sifr storyboard, and fix what you see. Then export the video.
 ```
 
 It never has to guess what it made:
@@ -80,7 +80,7 @@ It also speaks [MCP](guide/ai.md#in-an-app-that-speaks-mcp), so AI apps can use 
 
 - **[Install Sifr](guide/install.md)**
 
-    Rust and FFmpeg, then one command.
+    One line, on Windows, macOS and Linux.
 
 - **[Quickstart](guide/quickstart.md)**
 

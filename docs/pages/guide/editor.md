@@ -4,23 +4,15 @@ Sifr comes with a graphical editor. It runs in your browser, from your own compu
 
 ![The editor: objects on the left, the canvas in the middle, properties on the right and the timeline below](../assets/editor.png)
 
-## Set it up once
-
-It needs [Node.js 24](https://nodejs.org/) and two Rust tools. Run this in the `sifr-engine` folder:
-
-```sh
-rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.130 --locked
-npm --prefix web ci
-```
-
 ## Open a scene
 
 ```sh
 sifr studio scene.json
 ```
 
-The first start builds the editor, which takes a few minutes. If the file does not exist yet, it starts with an example. Stop the editor with Ctrl+C in the terminal.
+If the file does not exist yet, it starts with an example. Stop the editor with Ctrl+C in the terminal.
+
+It is part of the [download](install.md): there is nothing to set up, and it answers only your own computer. A `sifr` you built yourself needs [a few more tools](install.md#from-the-source-code).
 
 ## What you can do
 

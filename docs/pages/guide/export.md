@@ -4,7 +4,7 @@
 sifr export scene.json
 ```
 
-This writes `scene.mp4` at 1920x1080 beside the scene. FFmpeg must be [installed](install.md).
+This writes `scene.mp4` at 1920x1080 beside the scene. FFmpeg must be [installed](install.md#ffmpeg), except for a GIF, which Sifr writes itself.
 
 ## Formats
 

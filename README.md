@@ -40,6 +40,38 @@
 
 <p align="center"><em>Each animation is rendered by Sifr. Click one to open its scene file.</em></p>
 
+## Start in a minute
+
+**Windows** (PowerShell)
+
+```powershell
+irm https://engine.sifrstudio.app/install.ps1 | iex
+```
+
+**macOS and Linux**
+
+```sh
+curl -fsSL https://engine.sifrstudio.app/install.sh | sh
+```
+
+Then make your first animation:
+
+```sh
+sifr demo
+```
+
+It writes a scene, `demo.json`, and an animation, `demo.gif`, and opens it.
+Now change it by hand, in the editor in your browser:
+
+```sh
+sifr studio demo.json
+```
+
+Nothing else is needed for GIFs. For MP4 videos, [install FFmpeg](https://engine.sifrstudio.app/guide/install/#ffmpeg) too.
+
+You can also [download it yourself](https://github.com/Amiro17/sifr-engine/releases/latest).
+Run the install line again to update.
+
 <p align="center">Don't want to install anything? <a href="https://sifrstudio.app">Sifr Studio</a> is the hosted version: it runs in your browser, with the AI included.</p>
 
 ## Made for AI agents
@@ -47,10 +79,10 @@
 Give this to an agent that can run commands on your computer:
 
 ```text
-Install Sifr from https://github.com/Amiro17/sifr-engine (the README says how)
-and read its AGENTS.md. Then make scene.json: show why the area of a circle is
-pi r squared. Run sifr check and sifr lint, look at the picture from
-sifr storyboard, and fix what you see. Then export the video.
+Install Sifr (https://engine.sifrstudio.app/guide/install/) and read its guide,
+https://engine.sifrstudio.app/llms-full.txt. Then make scene.json: show why the
+area of a circle is pi r squared. Run sifr check and sifr lint, look at the
+picture from sifr storyboard, and fix what you see. Then export the video.
 ```
 
 An agent can work with Sifr because it never has to guess:
@@ -103,14 +135,9 @@ Then ask for a change and for proof:
 
 ## From JSON to MP4
 
-**1. Install it, once.** You need [Rust 1.88 or newer](https://rustup.rs/)
-and [FFmpeg](https://ffmpeg.org/download.html), which writes the video file.
-
-```sh
-git clone https://github.com/Amiro17/sifr-engine
-cd sifr-engine
-cargo install --path crates/sifr-cli --locked
-```
+**1. Install it, once.** [One line](#start-in-a-minute) does it. MP4 also needs
+FFmpeg: `winget install Gyan.FFmpeg` on Windows, `brew install ffmpeg` on
+macOS, `sudo apt install ffmpeg` on Ubuntu.
 
 **2. Write a scene.** Save this as `scene.json`:
 
@@ -150,16 +177,15 @@ instead of a video, name the file: `sifr export scene.json -o scene.gif`.
 
 | To | Run |
 | --- | --- |
+| see it work | `sifr demo` |
 | start from an example | `sifr new` |
 | make the video | `sifr export scene.json` |
 | find out what is wrong with a scene | `sifr check scene.json` |
 | see the whole animation as one picture | `sifr storyboard scene.json` |
-| edit by hand, in the browser | `sifr studio scene.json` ([set it up once](#edit-it-by-hand)) |
+| edit by hand, in the browser | `sifr studio scene.json` |
 
 `sifr --help` lists the rest, and `sifr export --help` shows every option of
-one command. FFmpeg is one command away on most systems: `winget install
-Gyan.FFmpeg` on Windows, `brew install ffmpeg` on macOS, `sudo apt install
-ffmpeg` on Ubuntu.
+one command.
 
 ## Animate a relationship
 
@@ -202,26 +228,15 @@ your browser, from your computer, and saves to the scene file.
   <img src="docs/editor.png" width="860" alt="The Sifr editor: the scene's objects on the left, the canvas with a secant line on a curve in the middle, the selected graph's function and settings on the right, and the timeline below">
 </p>
 
-It needs a few tools besides Rust: [Node.js 24](https://nodejs.org/), the
-WebAssembly target and the matching `wasm-bindgen`. Install them once.
+It is part of the download. Open a scene; a new file starts with the parabola:
 
 ```sh
-rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.130 --locked
-npm --prefix web ci
+sifr studio scene.json
 ```
 
-Then open a scene. A new file starts with the parabola.
-
-```sh
-sifr studio scratch/scene.json
-```
-
-The first start builds the editor's engine, which takes a few minutes.
 Changes to the file from anywhere else (a text editor, `sifr set`, an AI
-agent) show up in the open page at once. Stop it with Ctrl+C. To build the
-editor as a folder that sits beside the `sifr` executable, see
-[its README](web/local/README.md).
+agent) show up in the open page at once. Stop it with Ctrl+C. To change the
+editor itself, see [its README](web/local/README.md).
 
 ## Explore the examples
 
@@ -237,6 +252,8 @@ Browse [all examples](examples/) or run `sifr types --json` for the
 available nodes, their properties and defaults.
 
 ## Build and test
+
+With [Rust 1.88 or newer](https://rustup.rs/), in a clone of this repository:
 
 ```sh
 cargo test --locked --workspace
@@ -257,8 +274,7 @@ Video tests use `ffmpeg` and `ffprobe` when available.
 | [sifr-wasm](crates/sifr-wasm) | The engine in the browser, for the editor |
 | [web](web) | The graphical editor, in TypeScript |
 
-Everything here works without an account or an API key. The CLI needs
-neither Node.js nor a browser.
+Everything here works without an account or an API key.
 
 ## License
 

@@ -1,6 +1,6 @@
 # Authoring Sifr scenes
 
-The README says how to install `sifr`. In this checkout `cargo sifr` builds
+The README says how to install `sifr`; `sifr demo` shows that it works. In this checkout `cargo sifr` builds
 and runs it without installing.
 
 Work in a separate scene file. Run `sifr new scratch/scene.json` once (it

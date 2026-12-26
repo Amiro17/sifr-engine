@@ -1,6 +1,6 @@
 # Quickstart
 
-You need [Sifr installed](install.md). This page takes you from an empty file to a video.
+You need [Sifr installed](install.md). To see it work before you write anything, run `sifr demo`: it makes an animation and opens it. This page then takes you from an empty file to a video.
 
 ## 1. Write a scene
 
@@ -29,7 +29,7 @@ Save this as `scene.json`:
 sifr export scene.json
 ```
 
-That writes `scene.mp4` beside the scene. For a GIF, name one:
+That writes `scene.mp4` beside the scene, with [FFmpeg](install.md#ffmpeg). A GIF needs no FFmpeg. Name one:
 
 ```sh
 sifr export scene.json -o scene.gif
