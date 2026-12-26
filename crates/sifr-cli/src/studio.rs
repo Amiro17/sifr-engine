@@ -1,5 +1,6 @@
-//! Launch the optional local Studio in the foreground. The editor is a
-//! separate download, so building the CLI never needs Node or editor files.
+//! Launch the graphical editor (web/) in the foreground: the built package
+//! beside the executable, or the source checkout that built it. Building the
+//! CLI never needs Node or the editor's files.
 
 use std::env;
 use std::fs;
@@ -92,7 +93,7 @@ fn launcher(exe: &Path) -> Result<Command, Failure> {
     }
     Err(Failure::Io(
         Problem::new("studio-missing", "local Studio is not installed")
-            .with_hint("place its studio folder next to sifr, or use sifr mcp and the other CLI commands without Studio"),
+            .with_hint("run it from a source checkout (cargo sifr studio), or place a built studio folder next to sifr (web/local/README.md)"),
     ))
 }
 

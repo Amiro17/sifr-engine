@@ -1,0 +1,2106 @@
+:root {
+  --bg: #0d0e11;
+  --panel: #14161b;
+  --panel-2: #191c22;
+  --line: #262a33;
+  --text: #d8dce4;
+  --muted: #8890a0;
+  --accent: #58c4dd;
+  --warn: #ffb454;
+  --bad: #ff6b6b;
+  --good: #5cd08a;
+  color-scheme: dark;
+  font: 13px/1.4 system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: var(--text);
+}
+
+button {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: #3a4252;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+input[type='text'],
+select {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 6px;
+  min-width: 0;
+}
+
+input:disabled,
+select:disabled {
+  opacity: 0.55;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ----------------------------------------------------------- header */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.brand {
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.mode {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--warn);
+  color: var(--warn);
+}
+
+.status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.status[data-state='live']::before {
+  background: var(--good);
+}
+
+.status[data-state='view']::before {
+  background: var(--accent);
+}
+
+.status[data-state='error']::before {
+  background: var(--bad);
+}
+
+.status[data-state='saving']::before {
+  background: var(--warn);
+}
+
+/* -------------------------------------------------------- workspace */
+
+.workspace {
+  display: grid;
+  grid-template-columns: 210px 1fr 320px;
+  min-height: 0;
+}
+
+.outliner,
+.inspector {
+  background: var(--panel);
+  overflow: auto;
+  padding: 10px 12px;
+}
+
+.outliner {
+  border-right: 1px solid var(--line);
+}
+
+.inspector {
+  border-left: 1px solid var(--line);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 4px;
+}
+
+.section-head:first-child {
+  margin-top: 0;
+}
+
+h2 {
+  font: 600 11px/1 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.mini {
+  padding: 0 7px;
+  line-height: 18px;
+}
+
+button.mini.add-object .ui-icon {
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+
+.mini-select {
+  padding: 1px 4px;
+  font-size: 12px;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--panel-2);
+}
+
+.item.selected {
+  background: rgba(88, 196, 221, 0.16);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.item.hidden .name {
+  opacity: 0.45;
+}
+
+.item .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.type-icon {
+  flex: none;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--muted);
+}
+
+.item .tag,
+.tag {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.item .value {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.empty {
+  padding: 2px 6px;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--line);
+  touch-action: none;
+}
+
+/* Presenting: only the frame, on black; an overlay takes the clicks so
+   nothing can be edited. */
+body.presenting .bar,
+body.presenting .outliner,
+body.presenting .inspector,
+body.presenting .timeline-panel {
+  display: none;
+}
+body.presenting {
+  grid-template-rows: 1fr;
+  background: #000;
+}
+body.presenting .workspace {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+body.presenting .stage {
+  padding: 0;
+  background: #000;
+}
+body.presenting canvas {
+  border-radius: 0;
+  box-shadow: none;
+}
+.present-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  cursor: pointer;
+}
+.present-hud {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.problem {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: rgba(30, 14, 16, 0.94);
+  border: 1px solid rgba(255, 107, 107, 0.5);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+
+.problem .code {
+  color: var(--bad);
+  font-weight: 650;
+}
+
+.problem .at,
+.problem .hint,
+.problem .note {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.problem .hint::before {
+  content: 'hint: ';
+  color: var(--warn);
+}
+
+/* -------------------------------------------------------- inspector */
+
+.empty-panel {
+  padding: 8px 2px;
+}
+
+.panel-head .title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.panel-head .help {
+  margin: 4px 0 6px;
+  font-size: 12px;
+}
+
+.panel-head .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+
+.state {
+  font-size: 12px;
+  margin: 4px 0 8px;
+}
+
+/* A titled group of rows, opened and closed by its title. */
+.insp-section {
+  margin-top: 6px;
+}
+
+.insp-head {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 6px 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font: 600 11px var(--sans, inherit);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.insp-chevron {
+  width: 7px;
+  height: 7px;
+  margin: -3px 4px 0 auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.6;
+}
+
+.insp-section.closed .insp-chevron {
+  margin-top: 0;
+  transform: rotate(-45deg);
+}
+
+.insp-section.closed .insp-body {
+  display: none;
+}
+
+.insp-body {
+  padding-top: 4px;
+}
+
+/* The ease and its curve. */
+.ease-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ease-pick select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A camera move's setting: where it is as the move begins, then where it goes. */
+.move-to {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.move-from {
+  flex: none;
+  max-width: 48%;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.move-to input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ease-curve {
+  flex: none;
+  width: 64px;
+  height: 26px;
+  overflow: visible;
+}
+
+.ease-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.ease-base {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.15;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Where the playhead is in the clip: a line that fills. */
+.clip-state {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.clip-progress {
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.clip-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.field label {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.control > input[type='text'],
+.control > select,
+.control > .stack,
+.control > .vec,
+.control > .color {
+  flex: 1;
+  min-width: 0;
+}
+
+.vec {
+  display: flex;
+  gap: 4px;
+}
+
+.vec input {
+  width: 100%;
+}
+
+/* Lists that open: dark, readable (Windows draws them light otherwise). */
+select option,
+select optgroup {
+  background: #16181d;
+  color: #d8dce4;
+}
+
+input.num,
+input.expr {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 12px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resolved {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 11px;
+}
+
+.color {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* A row whose field needs the width (math): the name and its buttons on
+   one line, the field across the panel under them. */
+.field.wide {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 4px;
+}
+
+.field.wide > .tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.field.wide > .control {
+  grid-column: 1 / -1;
+}
+
+.field.wide > .control > .math-field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A colour left unset, with no default. */
+.color.none input[type='color'] {
+  opacity: 0.25;
+}
+
+/* An empty place for a button a row does not have, so fields line up. */
+.icon.slot {
+  display: inline-block;
+  visibility: hidden;
+}
+
+/* Math: the source as written, then the formula it makes (mathfield.ts). */
+.math-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text, #d8dce4);
+}
+
+.math-src {
+  width: 100%;
+  min-height: 28px;
+  resize: none;
+  overflow: hidden;
+  font: 12px/1.5 ui-monospace, 'Cascadia Code', Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.math-field.refused .math-src {
+  box-shadow: 0 0 0 1px var(--bad);
+}
+
+.math-chips {
+  display: none;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.math-field:focus-within .math-chips {
+  display: flex;
+}
+
+.math-chip {
+  height: 20px;
+  padding: 0 7px;
+  font: 11px ui-monospace, 'Cascadia Code', Consolas, monospace;
+  cursor: pointer;
+}
+
+.math-view {
+  display: flex;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  transition: opacity 0.2s;
+}
+
+.math-view[hidden] {
+  display: none;
+}
+
+.math-view svg {
+  display: block;
+  flex: none;
+  height: auto;
+}
+
+.math-view.stale {
+  opacity: 0.35;
+}
+
+.math-note {
+  color: var(--bad);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.math-note[hidden] {
+  display: none;
+}
+
+.math-value {
+  font: 11px ui-monospace, 'Cascadia Code', Consolas, monospace;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.math-value[hidden],
+.math-value:empty {
+  display: none;
+}
+
+/* A prop naming a file: a file dropped on its row is brought in (files.ts). */
+.field.drop {
+  outline: 1px dashed var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.field .file-note {
+  grid-column: 2 / -1;
+  color: var(--bad);
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+button.file-choose.busy {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.color input[type='color'] {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+}
+
+button.icon {
+  padding: 0 5px;
+  line-height: 20px;
+  min-width: 22px;
+  color: var(--muted);
+}
+
+button.icon.on {
+  color: var(--accent);
+}
+
+.badge {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.badge.animating {
+  color: var(--warn);
+}
+
+.badge.tweenEnd {
+  color: var(--accent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  font-size: 12px;
+  padding: 1px 8px;
+}
+
+/* --------------------------------------------------------- timeline */
+
+/* The track: a column of names on the left (it stays while the track
+   scrolls sideways), then time. Rows: the ruler, the steps, then one row per
+   object something animates. Step boundaries and the playhead lie over the
+   time column, down through every row. */
+.timeline-panel {
+  border-top: 1px solid var(--line);
+  padding: 8px 16px 12px;
+  background: var(--panel);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.controls .play {
+  width: 34px;
+}
+
+.controls input.frame {
+  width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The time and the frame, read together. */
+.readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.frame-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.frame-unit {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock-total {
+  color: var(--muted);
+}
+
+.clock-step {
+  margin-left: 12px;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.keys {
+  font-size: 12px;
+}
+
+.track {
+  --gutter: 132px;
+  position: relative;
+  min-width: 100%;
+  user-select: none;
+}
+
+.tl-row {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+}
+
+.tl-label {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 10px 0 2px;
+  overflow: hidden;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+button.tl-name {
+  border: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tl-id {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-param {
+  width: 14px;
+  text-align: center;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.ruler {
+  position: relative;
+  height: 22px;
+  border-bottom: 1px solid var(--line);
+  cursor: ew-resize;
+}
+
+.tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 3px;
+  background: #3a3f4a;
+  pointer-events: none;
+}
+
+.tick.major {
+  height: 6px;
+  background: #5a6070;
+}
+
+.tick-label {
+  position: absolute;
+  bottom: 7px;
+  left: 3px;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.beats {
+  position: relative;
+  height: 30px;
+  margin: 4px 0;
+}
+
+.beat {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  overflow: hidden;
+  background: #1c2029;
+  border-right: 2px solid var(--bg);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.beat-n {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.beat-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.beat-time {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.beat.current {
+  color: var(--text);
+}
+
+.beat.selected {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.beat .grip,
+.clip .grip {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+  opacity: 0;
+}
+
+.beat:hover .grip,
+.clip:hover .grip {
+  opacity: 1;
+}
+
+.tl-lane {
+  position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  /* Faint lines at the ruler's labelled marks (--major, set by the timeline). */
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: var(--major, 100%) 100%;
+}
+
+.tl-row.selected .tl-lane {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.clip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: #2c3340;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: grab;
+  scroll-margin-left: calc(var(--gutter) + 12px);
+}
+
+/* Played several times: each play a segment of the bar. */
+.clip.repeats {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / var(--plays) - 1px),
+    rgba(255, 255, 255, 0.22) calc(100% / var(--plays) - 1px) calc(100% / var(--plays))
+  );
+}
+
+/* Placed by another clip: a small hook before its words. */
+.clip-link {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: -3px 5px 0 -1px;
+  border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+
+.clip-link[data-anchor='with'] {
+  height: 8px;
+  margin-top: 0;
+  border-bottom: none;
+  border-right: 1px solid currentColor;
+}
+
+.clip.active {
+  background-color: #2f5560;
+  color: var(--text);
+}
+
+.clip.selected {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.tl-empty {
+  padding: 14px 0 6px var(--gutter);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tl-overlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gutter);
+  right: 0;
+  pointer-events: none;
+}
+
+.tl-bound {
+  position: absolute;
+  top: 22px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Placed with a transform (see the timeline): moving it lays nothing out. */
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  will-change: transform;
+}
+
+/* A row of a long list scrolled out of sight (see `cull`): it keeps its
+   place but is neither laid out nor painted. */
+.away {
+  visibility: hidden;
+}
+
+.playhead-time {
+  display: none;
+}
+
+/* ---------------------------------------------- icons, and depth */
+
+/* The panels' drawn icons (`glyph` in editor/ui.ts). */
+.ui-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-icon.filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.controls button,
+button.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button.icon .ui-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* A key that is on (the value is animated): filled. */
+button.icon.key.on .ui-icon {
+  fill: currentColor;
+}
+
+/* The ruler and the steps stay on top while the rows scroll. */
+.tl-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--panel);
+}
+
+.tl-steps {
+  position: sticky;
+  top: 23px;
+  z-index: 5;
+  background: var(--panel);
+}
+
+/* The current step's span, faintly lit down the rows (--now-a and --now-b,
+   fractions of the time axis, set by the timeline). */
+.lanes {
+  --now-from: calc(var(--gutter) + (100% - var(--gutter)) * var(--now-a, 0));
+  --now-to: calc(var(--gutter) + (100% - var(--gutter)) * var(--now-b, 0));
+  background-image: linear-gradient(
+    90deg,
+    transparent var(--now-from),
+    var(--now-tint, rgba(255, 255, 255, 0.025)) var(--now-from) var(--now-to),
+    transparent var(--now-to)
+  );
+}
+
+/* Clips: a key at each end, as in a dope sheet; a tween's ease drawn inside. */
+.clip {
+  height: 20px;
+  padding: 0 13px;
+  line-height: 20px;
+}
+
+.clip::before,
+.clip::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  background: currentColor;
+  opacity: 0.75;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.clip::before {
+  left: 3px;
+}
+
+.clip::after {
+  right: 3px;
+}
+
+.clip-ease {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  opacity: 0.32;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.clip-what,
+.clip-link {
+  position: relative;
+}
+
+/* A camera move: one bar for its tweens, with the camera's icon. */
+.clip.move {
+  background-color: #253c52;
+}
+
+.clip.move.active {
+  background-color: #2d5577;
+}
+
+.clip-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  margin-right: 5px;
+}
+
+.clip-icon .type-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Too short for its keys and words (at this zoom): a plain bar. */
+.clip.narrow {
+  padding: 0;
+}
+
+.clip.narrow::before,
+.clip.narrow::after,
+.clip.narrow .clip-what,
+.clip.narrow .clip-icon,
+.clip.narrow .clip-link {
+  display: none;
+}
+
+/* The inspector's title: a mark for what it is, then the name. */
+.panel-head .title {
+  align-items: center;
+  gap: 10px;
+}
+
+.head-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--accent);
+}
+
+.head-mark svg {
+  width: 15px;
+  height: 15px;
+}
+
+.head-kind {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.head-sym {
+  font-variant-numeric: tabular-nums;
+}
+
+.head-words {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.head-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* An object's mark is its type's picture, drawn by the engine. */
+.head-mark.head-figure {
+  width: 40px;
+  padding: 2px;
+  background: #000;
+}
+
+.head-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.head-status {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.head-tools {
+  margin-left: auto;
+}
+
+button.head-delete {
+  display: grid;
+  place-items: center;
+  padding: 3px 5px;
+}
+
+.head-delete .ui-icon,
+.act .ui-icon {
+  width: 13px;
+  height: 13px;
+}
+
+button.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.act-label {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Section titles: the name, how many rows, a rule to the chevron. */
+.insp-head {
+  gap: 8px;
+  border-bottom: none;
+}
+
+.insp-count {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.insp-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.insp-chevron {
+  margin-left: 0;
+}
+
+/* A row says what it holds: the type's default (dim), set in the scene (a
+   dot by its name), or animated (its key lit). */
+.field > label {
+  position: relative;
+  padding-left: 9px;
+}
+
+.field.set > label::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.field.unset > label {
+  opacity: 0.6;
+}
+
+.field.unset .control input:not([type='checkbox']):not([type='color']),
+.field.unset .control select {
+  color: var(--muted);
+}
+
+.field.animated > label {
+  color: var(--accent);
+}
+
+/* x, y and z inside their fields. */
+.axis {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.axis-k {
+  position: absolute;
+  top: 50%;
+  left: 7px;
+  font: 10px ui-monospace, Consolas, monospace;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.axis input {
+  padding-left: 18px !important;
+}
+
+.axis[data-axis='x'] .axis-k {
+  color: #e08a78;
+}
+
+.axis[data-axis='y'] .axis-k {
+  color: #84c79f;
+}
+
+.axis[data-axis='z'] .axis-k {
+  color: #7fa6e3;
+}
+
+/* ----------------------------------------------------------- toasts */
+
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+  max-width: 420px;
+}
+
+.toast {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #1d2129;
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.toast.error {
+  border-color: rgba(255, 107, 107, 0.6);
+}
+
+.toast-action {
+  display: block;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent, #f0b429);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toast-action:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+  .outliner {
+    display: none;
+  }
+  .inspector {
+    max-height: 35vh;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .keys {
+    display: none;
+  }
+}
+
+.export {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export select {
+  padding: 2px 4px;
+  font-size: 12px;
+}
+
+/* Shown only while a video is being made. */
+#export-cancel {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+#export-cancel[hidden] {
+  display: none;
+}
+
+/* ----------------------------------------------------- layout check */
+
+.lint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.lint + .lint-list + .export {
+  margin-left: 12px;
+}
+
+.lint-list[hidden] {
+  display: none;
+}
+
+.lint-list {
+  position: absolute;
+  top: 40px;
+  right: 12px;
+  z-index: 20;
+  max-width: 560px;
+  max-height: 50vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--panel, #181b21);
+  border: 1px solid #2c3340;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.lint-item {
+  text-align: left;
+  white-space: normal;
+  font-size: 12px;
+}
+
+/* The 3D drag modes, in the header. */
+.mode3d {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.mode3d[hidden] {
+  display: none;
+}
+
+.mode3d-label {
+  margin-right: 2px;
+  cursor: help;
+}
+
+.mode3d button {
+  padding: 1px 8px;
+}
+
+.mode3d button.sticky {
+  border-color: #3a4252;
+}
+
+.mode3d button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mode3d-keys {
+  margin-left: 4px;
+}
+
+/* In the header the bar is words: its groups, icons and hints stay out
+   (a host with room for them shows them). */
+.mode3d-group {
+  display: contents;
+}
+
+.mode3d .ui-icon,
+.mode3d-hint {
+  display: none;
+}
+
+/* Between what the canvas looks through (Camera, World) and the drag modes. */
+.mode3d-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+/* The world view's tools, floating over the canvas (editor/world.ts): the
+   camera's preview at its lower right, the axes at its upper right. The
+   camera is saffron, as it stands in the world. */
+.world-preview {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(20, 22, 27, 0.92);
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.9);
+  animation: fade 0.2s ease;
+}
+
+.world-preview[hidden] {
+  display: none;
+}
+
+.wp-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.wp-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.wp-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e2ae4a;
+}
+
+.wp-view {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+
+.wp-view[hidden],
+.wp-views[hidden] {
+  display: none;
+}
+
+.wp-views {
+  min-width: 0;
+  max-width: 120px;
+  padding: 1px 4px;
+  font-size: 12px;
+}
+
+.wp-head button {
+  flex: none;
+  padding: 1px 8px;
+  font-size: 12px;
+}
+
+.wp-canvas {
+  display: block;
+  border-radius: 5px;
+  outline: 1px solid rgba(226, 174, 74, 0.55);
+  background: #000;
+  cursor: pointer;
+}
+
+/* The axes, as Blender's navigation gizmo: drag it to turn the view, click
+   an end to look along that axis. */
+.world-gizmo {
+  position: absolute;
+  z-index: 4;
+  overflow: visible;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.world-gizmo .wg-end {
+  cursor: pointer;
+}
+
+.world-gizmo.turning,
+.world-gizmo.turning .wg-end {
+  cursor: grabbing;
+}
+
+.world-gizmo .wg-back {
+  fill: rgba(255, 255, 255, 0);
+  transition: fill 0.15s ease;
+}
+
+.world-gizmo:hover .wg-back,
+.world-gizmo.turning .wg-back {
+  fill: rgba(255, 255, 255, 0.08);
+}
+
+.world-gizmo text {
+  font: 700 9.5px system-ui, sans-serif;
+  fill: #0d0e11;
+  pointer-events: none;
+}
+
+.world-gizmo .wg-end:hover circle {
+  filter: brightness(1.25);
+}
+
+.world-gizmo .wg-end.neg:hover circle {
+  stroke-width: 2;
+}
+
+body.presenting .world-preview,
+body.presenting .world-gizmo {
+  display: none !important;
+}
+
+/* What a 3D drag is doing, over the canvas while it lasts. */
+.drag-hint {
+  position: absolute;
+  max-width: calc(100% - 48px);
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: rgba(20, 22, 27, 0.9);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+
+.drag-hint[hidden] {
+  display: none;
+}
+
+
+/* The object picker ("+ Add object"): a dialog over the page with every
+   type as a tile, its figure (the starter the core draws) on the scene's
+   own background over its title, in folding categories, the ones added
+   lately first. The footer says what the tile under the pointer is. */
+.picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 5, 7, 0.6);
+  backdrop-filter: blur(5px);
+  animation: picker-fade 0.18s ease-out;
+  transition: opacity 0.15s;
+}
+
+/* While a tile is dragged: out of the way, so the canvas takes the drop. */
+.picker-backdrop.dragging {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.picker {
+  display: grid;
+  /* One column exactly as wide as the dialog. Left to size itself, the
+     column took the width of the footer's description (one line, cut with
+     an ellipsis), so the search, the tiles and the footer ran past the
+     right edge, by more or less as the pointer moved over the tiles. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* Sized by the window, never by what it shows. */
+  width: min(1040px, calc(100vw - 48px));
+  height: min(760px, calc(100dvh - 48px));
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--float, #17181e);
+  box-shadow:
+    inset 0 1px 0 rgba(236, 230, 217, 0.06),
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 40px 120px -30px rgba(0, 0, 0, 0.9);
+  color: var(--text);
+  animation: picker-rise 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes picker-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes picker-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+.picker-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 16px 14px 26px;
+}
+
+.picker-head h2 {
+  flex: none;
+  margin: 0;
+  color: var(--text);
+  font: italic 400 23px/1.1 var(--display, Georgia, serif);
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+
+.picker-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 10px 0 13px;
+  border-radius: 12px;
+  background: rgba(236, 230, 217, 0.06);
+  color: var(--muted);
+  cursor: text;
+}
+
+.picker-search:focus-within {
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.picker-search .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.picker-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: 14px var(--sans, system-ui);
+  outline: none;
+}
+
+/* The field around it shows the focus; the input's own ring is not repeated. */
+body .picker .picker-search-input:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+
+.picker-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.picker-search kbd {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(236, 230, 217, 0.07);
+  color: var(--muted);
+  font: 10.5px var(--mono, ui-monospace, monospace);
+}
+
+.picker-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.picker-close:hover,
+.picker-close:focus-visible {
+  background: rgba(236, 230, 217, 0.07);
+  color: var(--text);
+}
+
+.picker-close .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.picker-list {
+  overflow-y: auto;
+  padding: 2px 26px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(236, 230, 217, 0.14) transparent;
+}
+
+.picker-section + .picker-section {
+  margin-top: 14px;
+}
+
+.picker-section-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-soft, var(--text));
+  font: 600 10.5px var(--sans, system-ui);
+  letter-spacing: 0.14em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+button.picker-section-head {
+  cursor: pointer;
+}
+
+button.picker-section-head:hover,
+button.picker-section-head:focus-visible {
+  background: rgba(236, 230, 217, 0.04);
+}
+
+.picker-cat-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot, var(--accent));
+}
+
+.picker-count {
+  color: var(--faint, var(--muted));
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.picker-section-head .ui-icon {
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.18s;
+}
+
+.picker-section.folded .picker-section-head .ui-icon {
+  transform: rotate(-90deg);
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 6px 10px;
+  margin-top: 4px;
+}
+
+.picker-section.folded .picker-grid {
+  display: none;
+}
+
+.picker-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 7px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.14s;
+  user-select: none;
+}
+
+.picker-tile.active {
+  background: rgba(236, 230, 217, 0.06);
+}
+
+.picker-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 10px;
+  /* The scene's own background, so a figure looks as it will in the frame. */
+  background: #14161a;
+  box-shadow: inset 0 0 0 1px rgba(236, 230, 217, 0.05);
+  transition: box-shadow 0.14s, transform 0.14s;
+}
+
+.picker-tile.active .picker-art {
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
+  transform: translateY(-1px);
+}
+
+.picker-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 9%;
+  object-fit: contain;
+  box-sizing: border-box;
+  animation: picker-fade 0.2s ease-out;
+}
+
+.picker-art > .type-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--faint, var(--muted));
+}
+
+.picker-name {
+  overflow: hidden;
+  padding: 0 2px;
+  color: var(--text-soft, var(--text));
+  font: 500 12.5px var(--sans, system-ui);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-tile.active .picker-name {
+  color: var(--text);
+}
+
+.picker-none {
+  margin: 48px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.picker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 50px;
+  padding: 10px 26px 12px;
+  border-top: 1px solid rgba(236, 230, 217, 0.06);
+  font-size: 12.5px;
+}
+
+.picker-about {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-about strong {
+  margin-right: 9px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.picker-about span {
+  color: var(--muted);
+}
+
+.picker-hint {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--faint, var(--muted));
+}
+
+.picker-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (max-width: 640px) {
+  .picker-backdrop {
+    padding: 8px;
+  }
+  .picker {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+  }
+  .picker-head {
+    padding-left: 18px;
+  }
+  .picker-head h2 {
+    display: none;
+  }
+  .picker-list {
+    padding: 2px 14px 18px;
+  }
+  .picker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+  .picker-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker-backdrop,
+  .picker,
+  .picker-art img {
+    animation: none;
+  }
+}

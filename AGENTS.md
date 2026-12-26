@@ -13,6 +13,29 @@ Use `cargo sifr info scratch/scene.json` to see the timeline and
 `cargo sifr eval scratch/scene.json -f end -p dot.pos` to check a value.
 Keep file references relative to the scene and inside its directory.
 
+## The editor
+
+`cargo sifr studio scratch/scene.json` opens the scene in a graphical editor
+in the browser. It and you share the file: its edits are saved at once, and
+yours (by hand, `set` or `apply`) appear in the open page. If an outside save
+leaves the file invalid, the editor shows the problem and pauses editing
+until it is fixed. A person can select, drag, group and delete things, edit
+every property and clip, bring in pictures (into `files/` beside the scene),
+turn 3D views, look at them from outside (World), present and export.
+
+In that page `window.sifr` offers the same to a browser-driving agent.
+Changes are saved to the file, and errors are thrown as Problem objects.
+
+- **Look:** `seek("b2@0.5")`, `play()`, `pause()`, `info()`, `scene()`,
+  `document()`, `problem()`, `lint()`, `svg()`, `types()`.
+- **Edit:** `set(path, value)`, `apply(tx)`, `addNode(type, at?)`,
+  `removeNode(id)`, `dragTo(node, prop, x, y)`, `undo()`, `redo()`.
+- **Select:** `select("node", id)`, `selectAll()`, `group(nodes)`.
+- **Show:** `present(true)`, `world(true)`, `export("mp4", "1920x1080")`.
+
+Pixel arguments are in a 1280x720 frame for 16:9 scenes (`pixelFrame()`).
+The comments in `web/src/main.ts` describe every call.
+
 ## Voiceover
 
 Audio tracks refer to files beside the scene. Write the transcript in

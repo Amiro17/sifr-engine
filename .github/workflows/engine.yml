@@ -24,6 +24,25 @@ jobs:
           target/debug/sifr lint examples/parabola.json
           target/debug/sifr render examples/parabola.json -f b2@0.5 -o frame.png
 
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: rustup toolchain install stable --profile minimal --component rust-docs --target wasm32-unknown-unknown && rustup default stable
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm --prefix web ci
+      - run: cargo fetch --locked && cargo build --locked --release -p sifr-cli && npm --prefix web run wasm
+      - run: npm --prefix web run typecheck
+      - run: npm --prefix web run studio:package -- "$RUNNER_TEMP/studio"
+      - run: npm --prefix web run studio:test -- "$RUNNER_TEMP/studio" ../target/release/sifr
+
   minimum-rust:
     runs-on: ubuntu-latest
     timeout-minutes: 20

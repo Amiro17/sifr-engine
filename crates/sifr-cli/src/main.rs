@@ -208,7 +208,7 @@ enum Command {
     /// line in time order, beats' own captions included) and the scene's
     /// `description`. Useful for voice synthesis and published transcripts.
     Narration { scene: PathBuf },
-    /// Open a scene in the separately installed local Studio.
+    /// Open a scene in the graphical editor, in the browser (needs Node.js 24).
     Studio(studio::Studio),
     /// Serve the Model Context Protocol on stdio, so AI clients can author,
     /// render and export scenes. Files are limited to the root folder.

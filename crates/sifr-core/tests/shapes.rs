@@ -661,13 +661,7 @@ fn ease_names_are_listed_and_family_names_are_read_as_their_twins() {
 
 #[test]
 fn the_editor_offers_every_ease_in_order() {
-    // The standalone engine ships without the editor. In a full checkout
-    // a missing inspector is still an error.
-    let web = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web");
-    if !web.try_exists().unwrap() {
-        return;
-    }
-    let ts = std::fs::read_to_string(web.join("src/editor/inspector.ts")).unwrap();
+    let ts = include_str!("../../../web/src/editor/inspector.ts");
     let list = ts
         .split_once("const EASES = [")
         .and_then(|(_, rest)| rest.split_once("];"))

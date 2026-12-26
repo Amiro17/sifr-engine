@@ -14,6 +14,7 @@
   <a href="#your-first-3d-animation"><strong>Quickstart</strong></a> ·
   <a href="examples/gallery/">Gallery</a> ·
   <a href="AGENTS.md#document-format">Scene reference</a> ·
+  <a href="#edit-it-by-hand">Editor</a> ·
   <a href="#work-with-an-ai-agent">MCP</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -110,6 +111,33 @@ cargo sifr storyboard scratch/scene.json -o scratch/board.png
 The result is `[1.5, 2.25]`. Open `scratch/board.png` to see the beginning,
 middle and end of every beat.
 
+## Edit it by hand
+
+Sifr comes with a graphical editor: a canvas to drag things on, a timeline,
+an inspector for every property and a dialog to add new objects. It runs in
+your browser, from your computer, and saves to the scene file.
+
+It needs a few tools besides Rust: [Node.js 24](https://nodejs.org/), the
+WebAssembly target and the matching `wasm-bindgen`. Install them once.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+npm --prefix web ci
+```
+
+Then open a scene. A new file starts with the parabola.
+
+```sh
+cargo sifr studio scratch/scene.json
+```
+
+The first start builds the editor's engine, which takes a few minutes.
+Changes to the file from anywhere else (a text editor, `sifr set`, an AI
+agent) show up in the open page at once. Stop it with Ctrl+C. To build the
+editor as a folder that sits beside the `sifr` executable, see
+[its README](web/local/README.md).
+
 ## Explore the examples
 
 | What to try | Scene | What to change |
@@ -163,14 +191,15 @@ Video tests use `ffmpeg` and `ffprobe` when available.
 | [sifr-core](crates/sifr-core) | Scene documents, validation, editing, frame evaluation and SVG |
 | [sifr-raster](crates/sifr-raster) | PNG images and video frames |
 | [sifr-cli](crates/sifr-cli) | The `sifr` command, FFmpeg export and MCP server |
+| [sifr-wasm](crates/sifr-wasm) | The engine in the browser, for the editor |
+| [web](web) | The graphical editor, in TypeScript |
 
-The CLI works without a browser, account or API key. The optional
-`sifr studio` command opens a separately installed proprietary graphical
-editor. The editor is outside this source distribution.
+Everything here works without an account or an API key. The CLI needs
+neither Node.js nor a browser.
 
 ## License
 
-Sifr Engine is available under the [GNU Affero General Public License,
+Sifr Engine, its editor included, is available under the [GNU Affero General Public License,
 version 3 only](LICENSE) (`AGPL-3.0-only`). You can use it to create
 commercial videos. For separate paid integration terms, contact
 [Amir Alayoubi](mailto:contact@sifrstudio.app?subject=Sifr%20Engine%20licensing).

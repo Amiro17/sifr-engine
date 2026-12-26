@@ -3,3 +3,5 @@
 *.tmp~
 *.rs.bk
 __pycache__/
+node_modules/
+/web/src/wasm/

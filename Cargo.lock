@@ -1090,6 +1090,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sifr-wasm"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sifr-core",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "simd-adler32"
 version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"

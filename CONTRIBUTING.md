@@ -18,6 +18,8 @@ license. Please keep secrets and personal data out of examples and logs.
 To check a local change, run the commands in [the README](README.md).
 Keep file I/O in hosts, make frame evaluation independent of playback order,
 and keep all drawing semantics in the core. A renderer consumes display lists.
+For the editor, run `npm --prefix web run typecheck`, then package it and run
+its test as [its README](web/local/README.md) shows.
 
 ## Contribution terms
 

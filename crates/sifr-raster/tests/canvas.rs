@@ -175,7 +175,7 @@ fn reference(list: &DisplayList, backdrop: Backdrop, images: &Images) -> Pixmap 
 fn scenes() -> Vec<(String, String, std::path::PathBuf)> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut folders = vec![root.join("examples")];
-    let with_site = root.join("web").try_exists().unwrap();
+    let with_site = root.join("web/public").try_exists().unwrap();
     if with_site {
         folders.push(root.join("web/public/landing"));
     }

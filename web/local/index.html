@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sifr Studio</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <span class="brand">Sifr</span>
+      <span id="scene-path" class="muted">loading…</span>
+      <span id="mode" class="mode" hidden></span>
+      <span id="mode3d" class="mode3d" hidden></span>
+      <span id="status" class="status" title="The scene file is the source of truth: saves go to it, and changes to it appear here"></span>
+      <span class="lint">
+        <button id="lint" type="button" title="Check the layout at the end of every beat: things off-screen or cut off, overlapping formulas, lines through labels, text too small to read">Check layout</button>
+        <span id="lint-status" class="muted"></span>
+      </span>
+      <div id="lint-list" class="lint-list" hidden></div>
+      <select id="aspect" title="The frame's shape: landscape, vertical (phones), square or portrait">
+        <option value="">16:9</option>
+        <option value="9,16">9:16</option>
+        <option value="1,1">1:1</option>
+        <option value="4,5">4:5</option>
+      </select>
+      <span class="export">
+        <select id="export-format" title="Video format">
+          <option value="mp4">MP4</option>
+          <option value="webm">WebM</option>
+          <option value="mov">ProRes</option>
+          <option value="gif">GIF</option>
+        </select>
+        <select id="export-size" title="Video size (its shorter side; the frame's shape sets the other)">
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="2160">4K</option>
+          <option value="480">480p</option>
+        </select>
+        <button id="export" type="button" title="Render the animation to a video file next to the scene (needs ffmpeg)">Export</button>
+        <span id="export-status" class="muted"></span>
+        <button id="export-cancel" type="button" title="Stop making the video" hidden>Cancel</button>
+      </span>
+      <button id="present" type="button" title="Play the beats as slides: each beat plays and stops; click, Space or → for the next, ← for the previous, Esc to stop (P)">Present</button>
+    </header>
+
+    <main class="workspace">
+      <aside id="outliner" class="outliner" aria-label="Params and nodes"></aside>
+      <section class="stage" id="stage">
+        <canvas id="view" aria-label="Scene canvas"></canvas>
+        <div id="problem" class="problem" hidden></div>
+        <div id="present-overlay" class="present-overlay" hidden>
+          <span id="present-hud" class="present-hud"></span>
+        </div>
+      </section>
+      <aside id="inspector" class="inspector" aria-label="Inspector"></aside>
+    </main>
+
+    <footer id="timeline" class="timeline-panel" aria-label="Timeline"></footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
